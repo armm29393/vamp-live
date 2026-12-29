@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vamp Live Remote</title>
+<!-- from the home screen it opens like an app. No manifest: its start address would lose the code kept in this one -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vamp Live">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1e2021">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" type="image/png" href="/icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#1e2021;color:#f2f3f4;font:16px -apple-system,"Sukhumvit Set",Thonburi,Roboto,sans-serif;touch-action:manipulation;overscroll-behavior:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+button{flex:1;min-width:0;min-height:52px;padding:0 6px;border:1px solid #303234;border-radius:8px;background:#17181a;color:#fff;font-family:inherit;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden}
+button:active{filter:brightness(1.35)}button:disabled{opacity:.38}
+button small{display:block;font-weight:400;font-size:12px;color:#a9adb2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.on{background:#20382b;border-color:#46c27a;color:#8fe0b1}button.hot{background:#4a3210;border-color:#ff9f2a;color:#ffc67a}
+.row{display:flex;gap:8px;flex:none}
+header{display:flex;gap:10px;align-items:center;flex:none}header>div{flex:1;min-width:0}
+h1{font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sub{color:#a9adb2;font-size:13px}
+#role{flex:none;min-height:44px;padding:0 14px;font-size:14px;background:#26282a}
+.bar{flex:none;background:#a82a22;padding:9px 12px;border-radius:8px;line-height:1.4;font-size:14px}
+/* now, next and the bars left */
+#line{flex:none;position:relative;display:grid;grid-template-columns:1fr 1fr 62px;gap:10px;align-items:center;background:#17181a;border:1px solid #303234;border-radius:8px;padding:8px 12px 12px;overflow:hidden}
+#line div{min-width:0}#line i{display:block;font-style:normal;font-size:12px;color:#a9adb2;white-space:nowrap}
+#line b{display:block;font-size:23px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#line .n{text-align:center}#line .n b{font-size:32px;line-height:1.05}#line.last .n *{color:#ff9f2a}#line .ask{color:#ff9f2a}
+#part{position:absolute;left:0;bottom:0;height:4px;width:0;background:#777}
+.mix #line{grid-template-columns:1fr 1fr 56px;padding:4px 12px 8px}.mix #line b{font-size:16px}.mix #line .n b{font-size:19px}
+/* the songs */
+#secs{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(var(--c,3),1fr);grid-auto-rows:var(--h,60px);gap:8px;align-content:start;padding:2px}
+#secs button{position:relative;min-height:0;font-size:var(--f,16px);touch-action:pan-y;padding:0 4px;opacity:.82}
+#secs button small{font-size:11px;color:#fff;font-weight:600}
+#secs button.now{opacity:1;outline:3px solid #fff;outline-offset:-2px}
+#secs button.soon{opacity:1;outline:3px solid #ff9f2a;outline-offset:-2px;animation:p .5s infinite alternate}#secs button.wait{opacity:1;outline:3px dashed #ff9f2a;outline-offset:-2px}
+#secs button.soon small,#secs button.wait small{color:#ffc67a}
+@keyframes p{to{filter:brightness(1.5)}}
+.none{grid-column:1/-1;color:#a9adb2;text-align:center;padding:24px 12px;line-height:1.5}
+#hint{flex:none;margin:0;text-align:center;color:#a9adb2;font-size:12.5px}
+.small button{min-height:44px;font-size:14px}
+#dock{flex-wrap:wrap}#dock button{flex:1 1 28%}#dock #play{flex-basis:100%}
+#play{min-height:64px;font-size:20px;color:#8fe0b1;background:#1b2a21;border-color:#2f6b48}#play.stop{color:#fff;background:#26282a;border-color:#4a4d50}#play.sure{background:#ff9f2a;border-color:#ff9f2a;color:#1c1305}
+/* the mixer */
+.tabs button{min-height:44px;font-size:14px}.tabs button.on{background:#2b3440;border-color:#6fa8dc;color:#cfe4f8}
+#scope{flex:none;margin:0;font-size:13px;color:#a9adb2;line-height:1.35}#scope.look{color:#ffc67a}
+#faders{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.f{flex:none;display:grid;grid-template-columns:1fr auto 62px;grid-template-areas:"n v m" "s s m";column-gap:10px;align-items:center;background:#17181a;border:1px solid #2a2c2e;border-left:4px solid var(--k,#555);border-radius:8px;padding:5px 8px 5px 10px}
+.f .n{grid-area:n;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f .n em{font-style:normal;font-weight:400;font-size:12px;color:#ffc67a;margin-left:8px}
+.f .v{grid-area:v;font-size:14px;color:#c9cdd1;font-variant-numeric:tabular-nums}
+.f button{grid-area:m;align-self:stretch;min-height:50px;font-size:13px;padding:0}.f button.on{background:#e4574a;border-color:#e4574a;color:#fff}
+.f.off .n,.f.off .v{color:#7d8186}
+.s{grid-area:s;position:relative;height:42px;touch-action:pan-y;outline:none}
+.s:before{content:"";position:absolute;left:0;right:0;top:18px;height:6px;border-radius:3px;background:#050506}
+.s u{position:absolute;left:0;top:19px;height:4px;width:calc(var(--l,0)*1%);max-width:100%;border-radius:2px;background:#7fd6a2;transition:width .15s linear}.s u.clip{background:#e4574a}
+.s s{position:absolute;top:4px;left:calc(var(--p,0)*(100% - 30px));width:30px;height:34px;border-radius:6px;background:#34373a;border:1px solid #5a5e62;box-shadow:0 2px 6px #0008}
+.s s:after{content:"";position:absolute;left:13px;top:5px;bottom:5px;width:2px;background:#fff}.f.off .s s:after{background:#777}.f.auto .s s:after{background:#46c27a}
+.s.grab s{background:#50555a;border-color:#fff}.s:focus-visible s{border-color:#fff}
+/* a small phone: one row less below, more room for the sections */
+@media (max-height:640px){#hint{display:none}#line{padding:4px 12px 8px}#line b{font-size:19px}#line .n b{font-size:24px}#dock{flex-wrap:nowrap}#dock button{flex:1 1 0;padding:0 3px;font-size:13.5px}#dock #play{flex:1.35 1 0;min-height:56px;font-size:16px}#dock small{font-size:11px}.small button{min-height:40px}}
+/* on its side: sections on the left, the rest on the right */
+@media (min-width:600px) and (max-height:559px){
+ #faders{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+ #app.song{display:grid;grid-template-columns:1fr 310px;grid-template-rows:auto auto auto auto auto 1fr;gap:6px 10px}
+ .song header,.song .bar{grid-column:1/-1}.song header{grid-row:1}.song #off{grid-row:2}.song #warn{grid-row:3}.song #secs{grid-area:4/1/7/2}.song #line{grid-area:4/2}.song .small{grid-area:5/2}.song #dock{grid-area:6/2;flex-wrap:wrap;align-content:start}
+ .song #dock button{flex:1 1 28%}.song #dock #play{flex:1 1 100%}.song #line{grid-template-columns:1fr 1fr 52px}#role{min-height:38px}}
+/* a tablet: faders stand up, as on a mixer */
+@media (min-width:700px) and (min-height:560px){
+ button{font-size:17px}#line b{font-size:34px}#line .n b{font-size:44px}#line{grid-template-columns:1fr 1fr 96px}.mix #line b{font-size:22px}#hint{font-size:14px}h1{font-size:22px}#sub{font-size:15px}
+ .old #faders{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+ .old .f{flex:1 0 92px;max-width:150px;grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto;grid-template-areas:"m" "s" "v" "n";justify-items:center;border-left:1px solid #2a2c2e;border-top:4px solid var(--k,#555);padding:8px 6px;row-gap:8px}
+ .old .f .n{max-width:100%;text-align:center}.old .f .n em{display:block;margin:2px 0 0;height:17px;overflow:hidden;text-overflow:ellipsis}
+ .old .f button{width:100%;min-height:46px}
+ .old .s{width:60px;height:auto;align-self:stretch;touch-action:pan-x}.old .s:before{left:27px;right:auto;top:0;bottom:0;width:6px;height:auto}
+ .old .s u{left:28px;top:auto;bottom:0;width:4px;height:calc(var(--l,0)*1%);max-height:100%;transition:height .15s linear}
+ .old .s s{left:6px;top:auto;bottom:calc(var(--p,0)*(100% - 34px));width:48px;height:34px}.old .s s:after{left:6px;right:6px;top:15px;bottom:auto;width:auto;height:2px}}
+/* what lies on top */
+.over{position:fixed;inset:0;background:#1e2021;z-index:6;overflow-y:auto;text-align:center;padding:calc(7vh + env(safe-area-inset-top)) 20px 24px}
+.over h1{font-size:22px;white-space:normal}.over p{color:#a9adb2;line-height:1.5}
+#gate{z-index:8;padding-top:20vh}#gate input{font-size:30px;letter-spacing:8px;text-align:center;width:220px;padding:12px;border-radius:8px;border:1px solid #666;background:#111;color:#fff;-webkit-user-select:text;user-select:text}
+#gate button{display:block;margin:16px auto;width:220px;background:#a7dfd2;color:#10201c}
+.card{display:block;width:100%;max-width:440px;margin:14px auto;padding:18px;text-align:left;font-size:20px;background:#26282a;border-color:#4a4d50}.card small{font-size:14.5px;line-height:1.45;white-space:normal;margin-top:4px;color:#c9cdd1}.card.on small{color:#c9e8d6}
+#tips{max-width:440px;margin:20px auto 0;text-align:left;font-size:13.5px;line-height:1.55;color:#a9adb2}#tips b{color:#f2f3f4;display:block;margin-top:10px}#full{margin-top:10px;width:100%;min-height:44px}
+.sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:5}
+.sheet>div{width:100%;max-height:82%;overflow-y:auto;background:#26282a;border-radius:14px 14px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));text-align:center}
+#ask b{display:block;font-size:19px;overflow-wrap:anywhere}#ask p{margin:6px 0 0;color:#a9adb2;font-size:14px}
+#ask .row{margin:18px 0 0;gap:12px}#ask button{min-height:60px}#yes{background:#ff9f2a;border-color:#ff9f2a;color:#1c1305}#ask{z-index:7}
+#songs button{display:block;width:100%;min-height:56px;margin:6px 0;padding:0 14px;text-align:left;font-size:17px}#songs button.now{outline:2px solid #fff;outline-offset:-2px}#songs button.q{outline:2px dashed #ff9f2a;outline-offset:-2px}
+/* ---------- the two newer skins: the layout is here, the colours come from the app with its theme ---------- */
+#now{display:none}
+.skin{background:var(--bg);color:var(--ink)}
+.skin #line{display:none}.skin #app{gap:6px}.skin .row{gap:4px}.skin #sub{color:var(--dim);white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.skin button{border:0;border-radius:3px;background:var(--key);color:var(--ink);font-weight:400;min-height:48px;box-shadow:0 1px 0 var(--edge)}
+.skin button:focus-visible,.skin .s:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
+.skin button small{color:var(--dim)}.skin button.on{background:var(--on);color:var(--onink)}.skin button.hot{background:var(--hot);color:var(--hotink)}
+.skin #role{background:var(--key);min-height:44px;font-size:15px}
+.skin #hint,.skin .none,.skin .over p,.skin #tips,.skin #ask p{color:var(--dim)}
+.skin #play{background:var(--on);color:var(--onink);min-height:72px;font-size:21px;font-weight:600}.skin #play.stop{background:var(--up);color:var(--ink)}.skin #play.sure{background:var(--sure);color:var(--sureink)}
+/* this section as large as it goes, what is left of it, and what follows */
+.skin #now{--big:48px;--mid:22px;--strip:62px;--then:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:14px;flex:none}
+.lights #now{--big:96px;--strip:46px}
+#sn{font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;height:calc(var(--big)*1.5);display:flex;align-items:flex-end}.lights #sn{font-weight:700;line-height:1.2;height:calc(var(--big)*1.2);align-items:center}
+#sr{font-size:var(--mid);line-height:calc(var(--mid)*2.6);white-space:nowrap;text-align:right;min-width:5em}#sr.num{font-size:var(--big);line-height:1.2;font-weight:700;min-width:1.12em;font-variant-numeric:tabular-nums}
+#strip{grid-column:1/-1;display:block;width:100%;height:var(--strip)}
+#st{grid-column:1/-1;display:flex;align-items:baseline;gap:9px;font-size:var(--then);line-height:2.1;min-width:0;white-space:nowrap}#st i,#st em{font-style:normal;font-size:14px;color:var(--dim);flex:none}#st b{font-weight:400;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.skin .mix #now{--big:22px;--mid:15px;--then:15px;grid-template-columns:auto minmax(0,1fr) auto}.mix #strip{display:none}.mix #sn{line-height:1.6;height:auto;max-width:46vw;display:block;text-overflow:ellipsis}.mix #st{grid-area:1/2;line-height:2.4}.mix #sr{min-width:0;line-height:2.4}.mix #sw{display:none}
+.skin #secs{gap:6px;padding:0}
+.skin #secs button{opacity:1;box-shadow:none}.skin #secs button.now{outline:none;font-weight:600}
+.skin #secs button.soon,.skin #secs button.wait{outline:none;animation:none;box-shadow:inset 0 0 0 2px var(--hi);font-weight:600}
+/* in the mixer a row is its own fader */
+.skin .tabs{order:3}.skin #scope{order:2;color:var(--dim)}.skin #scope.look{color:var(--loop)}.skin #faders{order:1}
+.skin .tabs button{background:none;box-shadow:none;color:var(--dim)}.skin .tabs button.on{background:var(--up);color:var(--ink)}
+.skin .f{grid-template-columns:minmax(0,1fr) 66px;grid-template-areas:"s m";column-gap:4px;height:56px;align-items:stretch;padding:0;border:0;border-radius:0;background:none}
+.skin .f .n,.skin .f .v{grid-area:s;align-self:center;z-index:1;pointer-events:none}.skin .f .n{padding:0 48px 0 14px;font-size:17px;font-weight:400}.skin .f .n em{color:var(--loop)}.skin .f .v{justify-self:end;padding-right:12px;color:var(--dim)}
+.skin .s{height:auto;background:var(--sunk);border-radius:2px;overflow:hidden}
+.skin .s:before{right:auto;top:0;height:100%;width:calc(var(--p,0)*100%);border-radius:0;background:var(--key)}
+.skin .s u{top:auto;bottom:0;height:3px;width:calc(var(--l,0)*var(--p,0)*1%);border-radius:0;background:var(--meter)}
+.skin .s s{top:0;bottom:0;left:calc(var(--p,0)*(100% - 3px));width:3px;height:auto;border:0;border-radius:0;background:var(--knob);box-shadow:none}.skin .s s:after{display:none}
+.skin .s.grab s{background:var(--hi)}.skin .f.auto .s s{background:var(--play)}
+.skin .f.off .n,.skin .f.off .v{color:var(--low)}.skin .f.off .s:before{background:var(--still)}
+.skin .f button{min-height:0;background:var(--flat);color:var(--dim);font-size:14px;box-shadow:none}.skin .f button.on{background:var(--mute);color:var(--muteink)}
+.skin .f.all{grid-template-columns:1fr;grid-template-areas:"s"}.skin .f.all button{display:none}
+/* what lies on top */
+.skin .over{background:var(--bg)}.skin #tips b{color:var(--ink)}.skin .card{padding:18px}.skin .card small{color:var(--dim)}.skin .card.on small{color:var(--onink)}
+.skin #gate input{background:var(--sunk);color:var(--ink);border-color:var(--low)}
+.skin .sheet>div{background:var(--up);border-radius:6px 6px 0 0;padding:16px 12px calc(14px + env(safe-area-inset-bottom))}.skin #yes{background:var(--hi);color:var(--bg);font-weight:600}
+.skin #songs button{background:none;box-shadow:none;border-radius:0;border-top:1px solid var(--line);margin:0;color:var(--dim)}.skin #songs button.now{outline:none;font-weight:600;color:var(--hi)}.skin #songs button.q{outline:none;color:var(--loop)}
+@media (max-height:700px){.skin #now{--big:36px;--strip:46px;--then:18px}.lights #now{--big:64px;--strip:34px}.skin #play{min-height:56px;font-size:18px}.skin button{min-height:44px}}
+@media (min-width:600px) and (max-height:559px){
+ .skin #app.song{column-gap:14px}.song #now{grid-area:4/2;--big:34px;--mid:17px;--strip:34px;--then:16px}.lights .song #now{--big:48px;--strip:26px}.skin #st{line-height:1.7}.skin #play{min-height:52px}}
+@media (min-width:700px) and (min-height:560px){
+ .skin #now{--big:76px;--mid:32px;--strip:110px;--then:30px}.lights #now{--big:150px;--strip:76px}.skin #st i,.skin #st em{font-size:18px}
+ .skin .mix #now{--big:30px;--mid:20px;--then:20px}
+ .skin #faders{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-content:start}.skin #role{font-size:17px}}
+</style>
+</head>
+<body class="old">
+<div id="app">
+<header><div><h1 id="title">–</h1><div id="sub"></div></div><button id="role"></button></header>
+<div class="bar" id="off" hidden>ขาดการเชื่อมต่อ กำลังลองใหม่… · No connection, trying again…</div><div class="bar" id="warn" role="alert" hidden></div>
+<div id="line"><div><i id="nl"></i><b id="nn"></b></div><div><i id="tl"></i><b id="tn"></b></div><div class="n"><b id="bn"></b><i id="bl"></i></div><div id="part"></div></div>
+<div id="now"><b id="sn"></b><span id="sr"></span><canvas id="strip"></canvas><div id="st"><i id="sl"></i><b id="sx"></b><em id="sw"></em></div></div>
+<div id="secs" data-v="song"></div>
+<p id="hint" data-v="song"></p>
+<div class="row small" data-v="song"><button id="list"></button><button id="rtz"></button><button id="pad">Pad</button><button id="fade">Fade</button></div>
+<div class="row" id="dock" data-v="song"><button id="once"></button><button id="ever"></button><button id="next"></button><button id="play"></button></div>
+<div class="row tabs" data-v="mix"><button data-tab="tracks"></button><button data-tab="buses"></button><button data-tab="ear"></button></div>
+<p id="scope" data-v="mix"></p>
+<div id="faders" data-v="mix"></div>
+</div>
+<div class="sheet" id="setlist" hidden><div id="songs"></div></div>
+<div class="sheet" id="ask" role="dialog" aria-modal="true" hidden><div><b id="to"></b><p id="note"></p><div class="row"><button id="no"></button><button id="yes"></button></div></div></div>
+<div class="over" id="pick" hidden><h1 id="pt"></h1><button class="card" data-role="song"></button><button class="card" data-role="mix"></button><div id="tips"><span id="tip"></span><span id="how"></span><button id="full"></button></div></div>
+<div class="over" id="gate"><h1>Vamp Live Remote</h1><p>ใส่รหัส 6 หลักที่แสดงบนคอมพิวเตอร์<br>Type the 6 digits shown on the computer</p><input id="pin" inputmode="numeric" maxlength="6" aria-label="PIN"><button id="go">เชื่อมต่อ · Connect</button><p id="bad"></p></div>
+<script>
+const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)],ok=p=>/^\d{6}$/.test(p||'');
+// the code comes with the scanned address, and stays in it with the view this phone is used for, so that an icon on the home
+// screen carries both. The ones used last are also kept on the phone, and a code that was turned down isn't tried again
+const link=()=>location.hash.match(/^#(\d{6})(?:-(song|mix))?$/)||[];
+let [,mine,role]=link();role=role||localStorage.role||'';
+let pin=mine&&mine!==localStorage.old?mine:ok(localStorage.pin)?localStorage.pin:'',S=null,want=null,armed=0,page=0,tab='tracks';
+// what other languages say, by the English: asked for when the computer changes its language. After || is a note for translators
+let W={},have=0;const T=(th,en,v)=>{let t=!S||S.lang==='th'?th:(S.words===have&&W[en]||en).split('||')[0];for(const k in v)t=t.split('{'+k+'}').join(v[k]);return t};
+const put=(e,v)=>{if(e.textContent!==v)e.textContent=v},cls=(e,v)=>{if(e.className!==v)e.className=v};
+const two=(e,a,b)=>{const k=a+'\n'+b;if(e.k===k)return;e.k=k;e.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;e.append(s)}};
+const gate=on=>$('gate').hidden=!on;gate(!pin);
+// a press that can't get through is given up: a section that changes seconds later is worse than one that doesn't
+const wait=n=>new Promise(r=>setTimeout(r,n));
+async function send(a,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return(await fetch('/do/'+a,{method:'POST',headers:{'X-Pin':pin},signal:c.signal})).ok}catch(e){return false}finally{clearTimeout(t)}}
+const act=async a=>{if(!await send(a,1500))$('off').hidden=false;setTimeout(poll,30)};
+// levels go one after another, only the newest of each, so that an old one never comes last
+const out=new Map();let sending=false;
+async function level(k,v){out.set(k,v);if(sending)return;sending=true;let bad=0;
+ while(out.size){const [k,v]=out.entries().next().value;out.delete(k);if(await send(k+':'+v,1500))bad=0;else{if(++bad>4)out.clear();else if(!out.has(k))out.set(k,v);await wait(200)}}sending=false}
+
+// ---------- code and view ----------
+$('go').onclick=()=>{const v=$('pin').value.trim();put($('bad'),ok(v)?'':'รหัสมี 6 หลัก · The code has 6 digits');if(ok(v)){pin=v;poll()}};
+$('pin').oninput=e=>{const v=e.target.value,n=v.replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664).replace(/[^0-9]/g,'');if(n!==v)e.target.value=n};
+$('pin').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+// a scan while the page is open already
+onhashchange=()=>{const [,h,r]=link();if(r&&r!==role)view(r);if(h&&h!==pin){pin=h;poll()}};
+const keep=()=>{const h='#'+pin+(role?'-'+role:'');if(pin&&location.hash!==h)history.replaceState(null,'',h)};
+function view(r){role=r;if(r)localStorage.role=r;keep();$('pick').hidden=!!r||!S;$('app').className=r;all('[data-v]').forEach(e=>e.hidden=e.dataset.v!==r);
+ $('setlist').hidden=true;want=null;$('ask').hidden=true;if(S)show(S)}
+$('role').onclick=()=>$('pick').hidden=!S;all('.card').forEach(b=>b.onclick=()=>view(b.dataset.role));
+// how to get rid of the browser's bars
+const app=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+$('full').hidden=!(document.fullscreenEnabled&&!apple&&!app);$('full').onclick=()=>document.documentElement.requestFullscreen().catch(()=>{});
+let said='';function words(){const l=S.lang+have;if(said===l)return;said=l;document.documentElement.lang=S.lang;put($('pad'),T('Pad','Pad'));put($('fade'),T('Fade','Fade'));
+ put($('pt'),T('เครื่องนี้ใช้ทำอะไร','What is this device for?'));
+ two(all('.card')[0],T('คุมเพลง','Run the songs'),T('เลือกท่อน วนท่อน เปลี่ยนเพลง เล่นและหยุด','Sections, loops, next song, play and stop'));
+ two(all('.card')[1],T('คุมเสียง','Mix'),T('ปรับความดังทีละแทร็ก ไม่มีปุ่มที่ทำให้เพลงหยุดหรือเปลี่ยน','A fader for every track, and nothing that could stop or change the song'));
+ put($('tip'),T('ก่อนขึ้นเวที ตั้งเครื่องนี้ไม่ให้หน้าจอดับเอง','Before the show, set this device to keep its screen on'));
+ if(!app){const b=document.createElement('b');b.textContent=T('ใช้เต็มจอเหมือนแอป','Use it like an app');$('how').replaceChildren(b,apple?T('กดปุ่มแชร์ของ Safari แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”','Press Share in Safari and choose “Add to Home Screen”'):T('เปิดเมนูของเบราว์เซอร์ แล้วเลือก “เพิ่มลงในหน้าจอหลัก”','Open the browser’s menu and choose “Add to Home screen”'))}
+ put($('full'),T('เปิดเต็มจอ','Full screen'));put($('off'),T('ขาดการเชื่อมต่อ กำลังลองใหม่…','No connection, trying again…'));
+ put($('hint'),T('แตะ = เปลี่ยนเมื่อจบห้อง · กดค้าง = รอจบท่อน','Tap: at the end of the bar · Hold: after this section'));
+ put($('list'),T('เซ็ตลิสต์','Setlist'));put($('rtz'),T('ต้นเพลง','To start'));put($('no'),T('ยกเลิก','Cancel'));
+ ['tracks','buses','ear'].forEach((k,i)=>put(all('.tabs button')[i],[T('แทร็ก','Tracks'),T('บัส','Buses'),T('คลิก/ไกด์','Click/Guide')][i]))}
+view(role);
+
+// ---------- songs ----------
+// another song: at once while nothing plays, otherwise only after a second press on another spot, and once the section is over.
+// Asked for again, it can come sooner or not at all, and a press on the song that plays takes it back as well
+function jump(i){const x=S&&S.songs[i];if(!x)return;if(i===S.song){if(S.playing&&S.pend!==null){$('setlist').hidden=true;act('song:'+x.id)}return}$('setlist').hidden=true;if(!S.playing)return act('song:'+x.id);want=x.id;armed=Date.now()+400;ask()}
+function ask(){const i=want===null?-1:S.songs.findIndex(x=>x.id===want);if(i<0||i===S.song)want=null;$('ask').hidden=want===null;if(want===null)return;
+ const x=S.songs[i],r=S.wait===null||!S.playing,g=S.playing&&S.pend===i?S.going:null;put($('to'),g?T('กำลังจะไปเพลง “{song}”','“{song}” is coming',{song:x.n}):T('เปลี่ยนไปเพลง “{song}” ไหม','Change to “{song}”?',{song:x.n}));
+ put($('note'),g===2?T('ไปเมื่อจบห้องนี้','Comes after this bar'):g?T('ไปเมื่อจบท่อนนี้','Comes after this section'):S.playing?T('เพลงที่เล่นอยู่จะเล่นจนจบท่อนก่อน','The song that plays finishes its section first'):T('ตอนนี้เพลงหยุดอยู่','Nothing is playing now'));
+ $('yes').disabled=!r||g===2;$('yes').k=g;put($('yes'),g?T('ไปเมื่อจบห้องนี้','Go after this bar'):r?T('เปลี่ยนเพลง','Change'):T('กำลังเตรียมเพลง…','Getting ready…'));put($('no'),g?T('ไม่ไปแล้ว','Don’t change'):T('ยกเลิก','Cancel'));$('no').k=g}
+$('yes').onclick=()=>{if(want===null||Date.now()<armed)return;act('song:'+want+($('yes').k?':now':':yes'));want=null;ask()};
+const leave=()=>{want=null;ask()};$('no').onclick=()=>{if($('no').k&&S.songs[S.song])act('song:'+S.songs[S.song].id);leave()};$('ask').onclick=e=>{if(e.target===$('ask')&&Date.now()>=armed)leave()};
+$('list').onclick=()=>$('setlist').hidden=false;$('setlist').onclick=e=>{if(e.target===$('setlist'))$('setlist').hidden=true};
+$('next').onclick=()=>S&&jump(S.going?S.pend:S.song+1);
+// each says what it wants, so a press that comes late doesn't do the opposite
+$('play').onclick=()=>S&&act('play:'+(S.playing?0:1));$('rtz').onclick=()=>S&&!S.playing&&act('rtz');
+$('fade').onclick=()=>S&&act('fade:'+(S.fading?0:1));$('pad').onclick=()=>S&&act('pad:'+(S.pad?0:1));
+$('once').onclick=()=>S&&act('loop:'+(S.loop===1?0:1));$('ever').onclick=()=>S&&act('loop:'+(S.loop===2?0:2));
+
+// a tap: when the bar is over. Held: when the section is. What was asked for shows at once, before the computer has answered
+const HOLD=450;let wish=null,last={};
+function section(i,when){const t=Date.now(),s=S&&S.songs[S.song];if(!s||(S.endless&&S.playing)||(last.i===i&&t-last.t<350))return;last={i,t};
+ if(S.playing&&i!==S.elem){const q=queue();wish=q.i===i&&q.soon===(when==='bar')?{i:-1}:{i,soon:when==='bar'};wish.till=t+700}
+ act('sec:'+i+':'+when+':'+s.id);show(S)}
+const queue=()=>wish&&Date.now()<wish.till?wish:{i:S.enq,soon:S.hurry};
+function cell(i){const b=document.createElement('button');let at=null,timer=0,held=false;
+ const stop=()=>{clearTimeout(timer);at=null};
+ b.onpointerdown=e=>{held=false;at=[e.clientX,e.clientY];clearTimeout(timer);timer=setTimeout(()=>{if(at){held=true;section(i,'end')}},HOLD)};
+ b.onpointermove=e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>12)stop()};b.onpointerup=b.onpointercancel=b.onpointerleave=stop;
+ b.onclick=()=>{if(!held)section(i,'bar');held=false};b.oncontextmenu=e=>e.preventDefault();return b}
+// all of them at once where they fit: more columns, then lower keys, before anything has to be scrolled
+function fit(){const g=$('secs'),n=S?S.sections.length:0,W=g.clientWidth-4,H=g.clientHeight-4,gap=L?6:8;if(!n||!W)return;const big=W>=600,most=Math.max(3,Math.floor(W/(big&&H>400?130:80)));
+ let c=Math.min(n<5?2:big?5:L&&n>15?4:3,most),h=0;for(;;c++){const r=Math.ceil(n/c);h=(H-(r-1)*gap)/r;if(h>=(big&&H>400?72:46)||c>=most)break}
+ g.style.setProperty('--c',c);g.style.setProperty('--h',Math.max(h<38?46:38,Math.min(L?(big?110:66):big?170:140,Math.floor(h)))+'px');g.style.setProperty('--f',big&&H>400?'20px':W/c<92?'12.5px':W/c<105?'13.5px':'16px')}
+new ResizeObserver(fit).observe($('secs'));
+let shown='',seen=-1;
+const after=s=>s.going===2?T('จบห้องนี้ไป','After this bar'):T('จบท่อนนี้ไป','After this section');
+function songs(s){const g=$('secs'),k=s.songs[s.song]?s.songs[s.song].id+':'+s.sections.length:'';
+ if(k!==shown){shown=k;wish=null;seen=-1;g.replaceChildren(...s.sections.map((x,i)=>cell(i)));if(!s.sections.length){const p=document.createElement('p');p.className='none';g.append(p)}fit()}
+ if(!s.sections.length)put(g.firstChild,s.endless?T('คลิก/แพดวนเองจนกว่าจะกดหยุด','The click or pad goes on until you stop it'):T('เพลงนี้ยังไม่ได้แบ่งท่อน','This song has no sections yet'));
+ const q=queue();s.sections.forEach((x,i)=>{const b=g.children[i],now=i===s.elem,on=i===q.i,k=L&&L.secs[i];b.style.background=k?k[now?2:0]:x.c;b.style.color=k?now?L.nowink:k[1]:'';
+  cls(b,on?(q.soon?'soon':'wait'):now?'now':'');two(b,x.n,k?'':on?(q.soon?T('จบห้องนี้','this bar'):T('จบท่อน','after this')):now&&s.loop?(s.loop===2?T('วนไม่จบ','looping'):T('วนอีกรอบ','once more')):'')});
+ if(seen!==s.elem&&g.children[s.elem]){seen=s.elem;g.children[s.elem].scrollIntoView({block:'nearest'})}
+ // nothing starts while any song is still being prepared
+ const stop=s.playing,hold=!stop&&s.wait!==null,sure=!hold&&s.sure==='play';$('play').disabled=hold;cls($('play'),sure?'sure':stop?'stop':'');put($('play'),hold?(s.wait?T('กำลังเตรียมอีก {n} เพลง','Getting {n} ready…',{n:s.wait}):T('กำลังเตรียมเสียง…','Getting ready…')):sure?(stop?T('กดอีกครั้งเพื่อหยุด','Press again to stop'):T('กดอีกครั้งเพื่อเล่น','Press again to play')):stop?'⏸︎  '+T('หยุด','Stop'):'▶︎  '+T('เล่น','Play'));
+ cls($('fade'),s.fading?'hot':'');cls($('pad'),s.pad?'on':'');$('rtz').disabled=s.playing;
+ cls($('once'),s.loop===1?'hot':'');put($('once'),s.loop===1?T('เลิกวน','Stop loop'):T('วนอีกรอบ','Loop once'));$('once').disabled=$('ever').disabled=s.endless;const ev=s.loop===2&&!s.endless;cls($('ever'),ev?'hot':'');put($('ever'),ev?T('เลิกวน','Stop loop'):T('วนไม่จบ','Loop ∞'));
+ const n=s.songs[s.going?s.pend:s.song+1];$('next').disabled=!n;cls($('next'),s.going?'on':'');two($('next'),s.going?T('กำลังจะไป','Coming'):T('เพลงถัดไป','Next song'),n?n.n:'');
+ const l=$('songs');while(l.children.length>s.songs.length)l.lastChild.remove();
+ s.songs.forEach((x,i)=>{let b=l.children[i];if(!b){b=document.createElement('button');b.onclick=()=>jump(i);l.append(b)}cls(b,i===s.song?'now':i===s.pend?'q':'');two(b,(i+1)+'. '+x.n,x.r?'':T('กำลังเตรียม…','getting ready…'))})}
+
+// ---------- mixer ----------
+// a fader moves by as much as the finger does, from where it is: touching it changes nothing
+const tall=matchMedia('(min-width:700px) and (min-height:560px)'),clamp=v=>Math.min(1,Math.max(0,v));
+function strip(m){const d=document.createElement('div'),n=document.createElement('div'),v=document.createElement('div'),s=document.createElement('div'),u=document.createElement('u'),k=document.createElement('s'),b=document.createElement('button'),e=document.createElement('em'),w=document.createElement('span');
+ n.className='n';v.className='v';s.className='s';n.append(w,e);s.append(u,k);d.append(n,v,s,b);
+ s.tabIndex=0;s.setAttribute('role','slider');s.setAttribute('aria-valuemin',0);s.setAttribute('aria-valuemax',100);
+ const me={d,v:m.v,till:0,mtill:0};let g=null;
+ const draw=()=>{const p=Math.round(me.v*100);s.style.setProperty('--p',me.v);put(v,String(p));s.setAttribute('aria-valuenow',p)};
+ const move=x=>{const z=clamp(x);if(z===me.v)return;me.v=z;me.till=Date.now()+900;draw();level(me.key,z.toFixed(3))};
+ s.onpointerdown=e=>{if(e.button||g)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,on:false};s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(!g||e.pointerId!==g.id)return;const up=tall.matches&&!L,by=up?g.y-e.clientY:e.clientX-g.x;if(!g.on&&Math.abs(by)<6)return;const first=!g.on;g.on=true;g.x=e.clientX;g.y=e.clientY;s.classList.add('grab');
+  if(!first)move(me.v+by/Math.max(80,up?s.clientHeight-34:s.clientWidth-(L?3:30)))};
+ s.onpointerup=s.onpointercancel=e=>{if(g&&e.pointerId===g.id){g=null;s.classList.remove('grab')}};
+ s.onkeydown=e=>{const by={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(by){e.preventDefault();move(me.v+by*.02)}};
+ b.onclick=()=>{me.m=!me.m;me.mtill=Date.now()+900;d.classList.toggle('off',me.m);cls(b,me.m?'on':'');level(me.mkey,me.m?1:0)};
+ me.show=m=>{const t=Date.now();me.key=(m.t?'tvol:':'vol:')+m.i;me.mkey=(m.t?'tmute:':'mute:')+m.i;put(w,m.n);put(e,m.note||'');s.setAttribute('aria-label',m.n);put(b,T('Mute','Mute'));b.setAttribute('aria-label',T('Mute','Mute')+' '+m.n);
+  if(!g&&t>me.till&&!out.has(me.key)&&me.v!==m.v)me.v=m.v;if(t>me.mtill&&!out.has(me.mkey))me.m=m.m;draw();
+  b.style.visibility=m.i===-1?'hidden':'';cls(b,me.m?'on':'');cls(d,'f'+(m.i===-1?' all':'')+(me.m||m.off?' off':'')+(m.a?' auto':''));if(m.c)d.style.setProperty('--k',m.c);u.style.setProperty('--l',m.l);cls(u,m.l>=100?'clip':'')};
+ return me}
+let strips=[],keys='';all('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(S)mixer(S);$('faders').scrollTo(0,0)});
+function mixer(s){const ear=m=>m.i===0||m.i===1,note=m=>m.off?T('ปิดอยู่ที่บัส {name}','muted by bus {name}',{name:m.off}):m.a?T('เพลงขยับให้เอง','moved by the song'):'';
+ const one=T('เฉพาะเพลงนี้','this song only'),every=T('ทุกเพลง','every song'),tr=s.tracks.map(m=>({...m,t:1,note:note(m)}));
+ const bus=s.mix.map(m=>({...m,c:m.i===-1?'#f2f3f4':'#6fa8dc',note:note(m)||(m.i===-1&&s.own[0]!==s.own[1]?(s.own[1]?one:every):'')}));
+ const l=tab==='tracks'?tr:tab==='buses'?bus.filter(m=>!ear(m)):bus.filter(ear).map(m=>({...m,note:m.note||(s.own[0]?one:every)}));
+ all('.tabs button').forEach(b=>cls(b,b.dataset.tab===tab?'on':''));
+ put($('scope'),s.solo?T('มี Solo เปิดอยู่ที่คอม แทร็กอื่นเลยเงียบ','A solo is on at the computer, so the others are silent'):tab==='tracks'?T('มีผลเฉพาะเพลงนี้','For this song only'):tab==='buses'?(s.own[0]?T('มีผลเฉพาะเพลงนี้','For this song only'):T('มีผลกับทุกเพลง','For every song')):T('เสียงในหูของวง บอกวงก่อนปรับ','What the band hears in its ears: tell them first'));
+ cls($('scope'),s.solo||tab==='ear'?'look':'');
+ const k=tab+(s.songs[s.song]||{}).id+l.map(m=>(m.t||'')+':'+m.i).join();if(k!==keys){keys=k;strips=l.map(strip);$('faders').replaceChildren(...strips.map(x=>x.d));if(!l.length){const p=document.createElement('p');p.className='none';p.textContent=T('เพลงนี้ไม่มีแทร็กเสียง','This song has no audio tracks');$('faders').append(p)}}
+ l.forEach((m,i)=>strips[i].show(m))}
+
+// ---------- the newer skins ----------
+// what the app tells of its own skin and theme: colours, and what lies in the section that plays. None in the first skin
+let L=null,coat='',from={p:0,t:0,k:''},drawn='',wide=0;
+function dress(s){L=s.look||null;const b=document.body,k=L?'skin '+['','whole','lights'][L.k]:'old',v=k+JSON.stringify(L&&L.v);if(v===coat)return;coat=v;drawn='';b.removeAttribute('style');
+ if(L)for(const n in L.v)b.style.setProperty('--'+n,L.v[n]);if(b.className!==k){b.className=k;shown=keys=''}document.querySelector('meta[name=theme-color]').content=L?L.v.bg:'#1e2021'}
+// between two answers the playhead goes on by itself, and never back within a section
+const on=()=>S.playing&&!S.counting,head=()=>Math.min(1,from.p+(from.on?(performance.now()-from.t)/1000/L.span:0));
+function follow(s){const k=s.songs[s.song]?.id+':'+s.elem,was=head(),same=from.on&&on()&&k===from.k&&was>L.at&&(was-L.at)*L.span<.2;if(!same)from={p:L.at,t:performance.now(),k,on:on()}}
+new ResizeObserver(e=>{wide=e[0].contentRect.width;drawn='';if(L&&L.now)paint()}).observe($('strip'));
+function paint(){if(!wide||!L.marks)return;const p=head(),d=devicePixelRatio||1,W=Math.round(wide*d),e=$('strip'),H=Math.round(e.clientHeight*d);let m=L.marks.map((x,i)=>[x,L.bars[i]==='1']);
+ // a song that nobody has split has too many beats for a cell each
+ if(L.k===2&&wide/m.length<5)m=m.filter(x=>x[1]);
+ const now=L.k===2?m.filter(x=>x[0]<=p+.02/L.span).length:Math.round(p*W),k=[now,W,H,from.k,L.bars,L.cells,L.wave,from.on].join();if(k===drawn)return;drawn=k;
+ if(e.width!==W||e.height!==H){e.width=W;e.height=H}const x=e.getContext('2d'),box=(c,a,y,w,h)=>{x.fillStyle=c;x.fillRect(a,y,w,h)};x.clearRect(0,0,W,H);
+ if(L.k===2){const n=m.filter(x=>x[1]).length,gap=(n>60?1:n>12?2:4)*d;m.forEach((b,i)=>{const z=m[i+1],a=Math.round(b[0]*W),r=z?Math.round(z[0]*W)-(z[1]?gap:d):W;box(L.cells[i+1<now?0:i+1===now?1:2],a,0,Math.max(1,r-a),H)});return}
+ box(L.cells[0],0,0,W,H);m.forEach(b=>b[1]&&box(L.cells[3],Math.round(b[0]*W),0,Math.max(1,Math.round(d)),H));
+ const n=L.wave.length/2,a=H*.46;for(let i=0;i<n;i++){const v=parseInt(L.wave.substr(i*2,2),16)/255*a,l=Math.round(i*W/n),w=Math.round((i+1)*W/n)-l;if(v>=.5){box(L.cells[1],l,H/2-v,w,v*2);if(v>2)box(L.cells[2],l,H/2-v*.55,w,v*1.1)}}
+ x.globalAlpha=.55;box(L.cells[0],0,0,now,H);x.globalAlpha=1;box(from.on?L.v.play:L.v.ink,Math.min(W-2*d,Math.max(0,now-d)),0,2*d,H)}
+const frame=()=>{requestAnimationFrame(frame);if(L&&S&&from.on&&role==='song')paint()};frame();
+// the name in the largest size that fits beside what is left
+function large(e,text){const k=text+e.clientWidth+innerHeight+coat.length+role+L.k;put(e,text);if(e.k===k||!e.clientWidth)return;e.k=k;const b=parseFloat(getComputedStyle(e).getPropertyValue('--big'));e.style.fontSize=b+'px';if(e.scrollWidth>e.clientWidth)e.style.fontSize=Math.max(20,Math.floor(b*e.clientWidth/e.scrollWidth))+'px'}
+function part(s){if(!L.now)return;follow(s);const q=queue(),to=q.i>=0&&s.sections[q.i],num=role==='song'&&L.num,r=num||L.rest;
+ put($('sr'),r[0]);cls($('sr'),num?'num':'');$('sr').style.color=r[1];large($('sn'),L.now[0]);$('sn').style.color=L.now[1];
+ put($('sl'),to||L.then[0]?T('ต่อไป','Next'):'');put($('sx'),to?to.n:L.then[0]);$('sx').style.color=to?L.secs[q.i][3]:L.then[1];put($('sw'),to?(q.soon?T('จบห้องนี้','this bar'):T('จบท่อน','after this')):s.going?(s.going===2?T('จบห้องนี้','this bar'):T('จบท่อน','after this')):'');paint()}
+
+// ---------- both ----------
+const pale=c=>c?'color-mix(in srgb,'+c+' 60%,#fff)':'';
+function show(s){const first=!S;S=s;dress(s);words();if(first&&!role)$('pick').hidden=false;put($('role'),role==='mix'?T('คุมเสียง ▾','Mix ▾'):T('คุมเพลง ▾','Songs ▾'));cls(all('.card')[0],role==='song'?'card on':'card');cls(all('.card')[1],role==='mix'?'card on':'card');
+ $('warn').hidden=!s.away;put($('warn'),s.away||'');put($('title'),s.title);put($('sub'),L&&L.sub||s.sub);
+ const q=queue(),to=q.i>=0&&s.sections[q.i],last=s.playing&&!s.counting&&s.bars===1;
+ put($('nl'),s.counting?T('กำลังนับเข้า','Counting in'):s.playing?T('ตอนนี้','Now'):s.wait!==null?T('ยังเล่นไม่ได้','Can’t play yet'):T('พร้อมเล่นจาก','Ready from'));put($('nn'),s.now.n);$('nn').style.color=pale(s.now.c);
+ put($('tl'),to?(q.soon?T('จบห้องนี้ไป','After this bar'):T('จบท่อนนี้ไป','After this section')):s.going?after(s):s.then.again?T('วนท่อนนี้อีก','Again||the same section once more'):T('ต่อไป','Next'));cls($('tl'),to||s.going||s.then.again?'ask':'');
+ put($('tn'),to?to.n:s.then.n||T('จบเพลง','End of song'));$('tn').style.color=pale(to?'':s.then.c);
+ put($('bn'),s.bars===null?'∞':String(s.bars));put($('bl'),s.bars===null?T('วนไม่จบ','looping'):s.left);cls($('line'),last?'last':'');
+ $('part').style.width=s.part*100+'%';$('part').style.background=s.now.c||'#777';
+ $('now').hidden=!(L&&L.now);if(L)part(s);
+ if(role==='song'){ask();songs(s)}else if(role==='mix')mixer(s)}
+let busy=false;async function poll(){if(busy||!pin)return;busy=true;const p=pin,c=new AbortController(),t=setTimeout(()=>c.abort(),3000);try{const r=await fetch('/state',{headers:{'X-Pin':p},signal:c.signal});
+ if(p!==pin){}
+ else if(r.status===403){localStorage.old=p;if(localStorage.pin===p)localStorage.removeItem('pin');pin=ok(localStorage.pin)?localStorage.pin:'';
+  if(!pin){want=null;gate(true);put($('bad'),'รหัสไม่ถูกต้องหรือถูกเปลี่ยนแล้ว สแกน QR ใหม่หรือใส่รหัสใหม่ · Wrong or old code. Scan again or type the new one')}}
+ else if(r.status===429){pin='';want=null;gate(true);put($('bad'),'ใส่รหัสผิดหลายครั้ง ให้ปิดแล้วเปิดรีโมตใหม่ในคอมพิวเตอร์ · Too many wrong codes. Switch the remote off and on at the computer')}
+ else if(r.ok){const s=await r.json();if(localStorage.old===p)localStorage.removeItem('old');localStorage.pin=p;keep();gate(false);
+  // the app has been updated since this page was opened
+  if(page&&s.page&&page!==s.page)return location.reload();page=s.page;
+  if(s.words&&s.words!==have){const w=await fetch('/words',{headers:{'X-Pin':p},signal:c.signal});if(w.ok){W=await w.json();have=s.words}}
+  if(s.songs)show(s)}
+ $('off').hidden=true}
+ catch(e){$('off').hidden=false}finally{clearTimeout(t);busy=false}}
+setInterval(poll,160);poll();
+</script>
+</body>
+</html>

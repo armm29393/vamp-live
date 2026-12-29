@@ -1,0 +1,4 @@
+# what building and picturing the app leaves behind
+/app/target/
+/app/shots/
+.DS_Store

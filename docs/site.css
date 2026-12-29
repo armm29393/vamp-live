@@ -1,0 +1,315 @@
+/* Vamp Live's website. It is as dark as the stage the app is used on, and as in the app a colour always tells something:
+   which section it is, that play is green, that something is muted. The greys and the colours are the app's own. */
+
+@font-face { font-family: Bai; font-weight: 400; font-display: swap; src: url(fonts/bai-thai-400.woff2) format("woff2"); unicode-range: U+0E00-0E7F, U+200C-200D, U+25CC }
+@font-face { font-family: Bai; font-weight: 500; font-display: swap; src: url(fonts/bai-thai-500.woff2) format("woff2"); unicode-range: U+0E00-0E7F, U+200C-200D, U+25CC }
+@font-face { font-family: Bai; font-weight: 600; font-display: swap; src: url(fonts/bai-thai-600.woff2) format("woff2"); unicode-range: U+0E00-0E7F, U+200C-200D, U+25CC }
+@font-face { font-family: Bai; font-weight: 400; font-display: swap; src: url(fonts/bai-latin-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F }
+@font-face { font-family: Bai; font-weight: 500; font-display: swap; src: url(fonts/bai-latin-500.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F }
+@font-face { font-family: Bai; font-weight: 600; font-display: swap; src: url(fonts/bai-latin-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F }
+
+:root {
+  color-scheme: dark;
+  --ground: #0d0d0d;
+  --gone: #191919;
+  --key: #202020;
+  --key-up: #2a2a2a;
+  --line: rgb(255 255 255 / .1);
+  --say: #dededc;
+  --less: #a0a09d;
+  --dim: #858582;
+  --edge: clamp(20px, 4vw, 48px);
+  --apart: clamp(96px, 12vw, 160px);
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --c: 150 160 175;
+}
+/* the sections of a song, as the app lights them */
+.intro { --c: 92 178 196 }
+.verse { --c: 176 82 190 }
+.chorus { --c: 245 154 46 }
+.bridge { --c: 235 88 116 }
+.ending { --c: 150 160 175 }
+
+*, ::before, ::after { box-sizing: border-box }
+* { margin: 0 }
+html { background: var(--ground); color: var(--less); font: 400 17px/1.75 Bai, "Sukhumvit Set", "Leelawadee UI", system-ui, sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; scroll-padding-top: 96px }
+:lang(en) { line-height: 1.6 }
+img, svg { display: block; max-width: 100% }
+img { height: auto }
+a { color: var(--say); text-decoration-color: rgb(255 255 255 / .3); text-underline-offset: 4px; transition: text-decoration-color .15s }
+a:hover { text-decoration-color: currentcolor }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent }
+:focus-visible { outline: 2px solid var(--say); outline-offset: 3px; border-radius: 2px }
+h1, h2, h3 { color: var(--say); font-weight: 600; text-wrap: balance }
+h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.3 }
+h2 { font-size: clamp(28px, 3.3vw, 40px); line-height: 1.4 }
+h3 { font-size: 19px; line-height: 1.6; font-weight: 500 }
+:lang(en) h1 { line-height: 1.12; letter-spacing: -.015em }
+:lang(en) h2 { line-height: 1.2; letter-spacing: -.01em }
+p { text-wrap: pretty }
+/* words that belong together: Thai has no spaces to break at, and a heading reads badly when it is cut inside a phrase */
+h1 span, h2 span { display: inline-block }
+.k { white-space: nowrap }
+small, .small { font-size: 15px; line-height: 1.7 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 8px 16px; background: var(--say); color: #141414; border-radius: 4px; transform: translateY(-80px) }
+.skip:focus { transform: none }
+.wrap { width: min(100% - 2 * var(--edge), 1200px); margin-inline: auto }
+
+/* ---- the head of the page is a map of it, like the map of a song in the app */
+
+.top { position: sticky; z-index: 10; top: 0; background: var(--ground); border-bottom: 1px solid var(--line) }
+.top .wrap { display: flex; align-items: center; gap: 40px; height: 72px }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--say); font-weight: 600; text-decoration: none; white-space: nowrap }
+.brand svg { width: 28px; height: 28px }
+.map { position: relative; display: flex; flex: 1; gap: 3px; align-self: stretch; align-items: center }
+.map a { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; height: 100%; padding-right: 8px; font-size: 13px; line-height: 24px; color: var(--dim); text-decoration: none; white-space: nowrap; transition: color .15s }
+.map a::after { content: ""; height: 4px; margin-right: -8px; background: rgb(var(--c) / .5); transition: background-color .15s }
+.map a:hover, .map a[aria-current] { color: var(--say) }
+.map a[aria-current]::after { background: rgb(var(--c) / .95) }
+.map a.past::after { background: rgb(var(--c) / .22) }
+.map i { position: absolute; left: 0; top: calc(50% + 7px); width: 2px; height: 10px; background: var(--say) }
+.side { display: flex; align-items: center; gap: 24px; font-size: 15px; white-space: nowrap }
+.side a { color: var(--less); text-decoration: none }
+.side a:hover { color: var(--say) }
+.mini { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px; background: #2a4030; color: #a8dcb8; border-radius: 4px; font-size: 14px }
+.mini[hidden] { display: none }
+.mini svg { width: 10px; height: 12px; fill: currentcolor }
+
+/* ---- what it is, and where to get it */
+
+.hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px 64px; align-items: end; padding-block: clamp(40px, 4.4vw, 64px) clamp(32px, 3vw, 44px) }
+.hero .say p { margin-top: 16px; max-width: 38em; font-size: 18px }
+.get { display: grid; gap: 12px }
+.go { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 8px 24px; border-radius: 6px; background: var(--key-up); color: var(--say); font-weight: 500; text-decoration: none; text-align: center; transition: background-color .15s, transform .15s var(--ease) }
+.go:hover { background: #343434 }
+.go:active { transform: scale(.985) }
+.go.first { background: var(--say); color: #141414 }
+.go.first:hover { background: #f2f2f0 }
+.get .small { margin-top: 4px; color: var(--dim) }
+.send { display: none }
+/* the page knows which computer it is on: its own download comes first. On a phone there is nothing to install */
+.win .get .mac { order: 1; background: var(--key-up); color: var(--say) }
+.win .get .mac:hover { background: #343434 }
+.win .get .pc { background: var(--say); color: #141414 }
+.win .get .pc:hover { background: #f2f2f0 }
+.win .get .small { order: 2 }
+.phone .hero .send { display: flex; background: var(--say); color: #141414 }
+.phone .hero .mac { background: var(--key-up); color: var(--say) }
+
+/* ---- the stage */
+
+.stage { container-type: inline-size; user-select: none; -webkit-user-select: none; touch-action: manipulation }
+.big { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: clamp(84px, 15.4cqi, 180px); font-weight: 600; line-height: 1; white-space: nowrap; font-size: clamp(60px, 16.4cqi, 196px); letter-spacing: -.03em; font-variant-numeric: tabular-nums }
+.now { margin-left: -.045em; color: rgb(var(--c) / .76) }
+.left { color: #5f5f5f }
+.left.soon { color: #b4b4b4 }
+.strip { display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 21cqi, 252px); gap: 6px; height: clamp(52px, 6.6cqi, 76px) }
+.beats { display: flex; gap: 6px }
+.beats span { display: flex; flex: 1; gap: 1px }
+.beats i { flex: 1; background: rgb(var(--c) / .36) }
+.beats .gone { background: var(--gone) }
+.beats .on { background: rgb(var(--c) / .92) }
+.next { --lit: .24; padding: 0 16px; background: rgb(var(--c) / var(--lit)); color: #e6e6e6; font-size: clamp(17px, 2.5cqi, 28px); font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden }
+.next.none { background: #151515; color: var(--less); font-weight: 400; font-size: 17px }
+.cue { display: flex; justify-content: space-between; gap: 24px; min-height: 40px; align-items: center; font-size: 14px; line-height: 24px; color: var(--dim) }
+.cue .guide { display: inline-flex; gap: 10px; margin-left: 10px; color: #6f6f6c }
+.cue .guide .said { color: var(--say) }
+.cue .hall, [data-ears=hall] .cue .guided { display: none }
+[data-ears=hall] .cue .hall { display: block }
+.rule { position: relative; display: flex; gap: 3px; margin-top: 4px }
+.step { flex: 1 1 0; min-width: 0; padding-bottom: 6px; color: var(--dim); font-size: 14px; line-height: 32px; text-align: left; white-space: nowrap; transition: color .15s; position: relative }
+.step::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: rgb(var(--c) / .5) }
+.step:hover { color: var(--say) }
+.step[data-at=past]::after { background: rgb(var(--c) / .22) }
+.step[data-at=now] { color: #e6e6e6; font-weight: 600 }
+.step[data-at=now]::after { background: rgb(var(--c) / .95) }
+.step.queued { color: var(--say) }
+.step.queued::before { content: ""; position: absolute; left: 0; bottom: 10px; width: 100%; height: 1px; background: var(--say) }
+.rule > i { position: absolute; left: 0; bottom: -3px; width: 2px; height: 11px; background: var(--say); pointer-events: none }
+.desk { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; margin-top: 28px }
+.keys { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 56px; gap: 4px }
+.keys button, .lane, .ears button { background: var(--key); border-radius: 3px; transition: background-color .15s }
+.keys button:hover, .lane:hover, .ears button:hover { background: var(--key-up) }
+.keys svg { margin: auto; fill: #c8c8c6 }
+.keys .play { grid-column: 1 / -1; min-height: 112px }
+.play svg { width: 34px; height: 40px; fill: #5cbd7d }
+.play .pause, [data-on=true] .play .tri { display: none }
+[data-on=true] .play .pause { display: block; fill: #a8dcb8 }
+[data-on=true] .play, [data-on=true] .play:hover { background: #2a4030 }
+.back svg { width: 22px; height: 22px }
+.loop svg { width: 34px; height: 24px; fill: none; stroke: #c8c8c6; stroke-width: 2.2 }
+.loop[aria-pressed=true] { background: #44300f }
+.loop[aria-pressed=true]:hover { background: #503912 }
+.loop[aria-pressed=true] svg { stroke: #f0a03c }
+.mix { display: grid; grid-template-rows: 1fr auto; gap: 4px }
+.lanes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px }
+.lane { position: relative; display: flex; align-items: end; min-height: 112px; padding: 10px 12px; color: var(--say); font-size: 15px; line-height: 24px; text-align: left; overflow: hidden }
+.lane i { position: absolute; left: 0; bottom: 0; width: 4px; height: 100%; background: #8b8b8b; transform: scaleY(0); transform-origin: bottom }
+.lane b { position: absolute; top: 10px; left: 12px; font-size: 13px; line-height: 20px; font-weight: 500; color: #ff6b62; opacity: 0 }
+.lane[aria-pressed=true] { background: #161616; color: var(--dim) }
+.lane[aria-pressed=true] b { opacity: 1 }
+.ears { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px }
+.ears button { height: 56px; font-size: 16px; color: var(--less) }
+.ears button[aria-pressed=true] { background: #3d3d3d; color: #f0f0ee }
+.hint { margin-top: 20px; font-size: 15px; color: var(--dim) }
+.still { display: none }
+
+/* ---- the parts of the page */
+
+.part { padding-top: var(--apart) }
+.say2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 64px }
+.say2 > div > * + * { margin-top: 16px }
+figure { margin-top: clamp(32px, 4.5vw, 56px) }
+figcaption { margin-top: 16px; font-size: 15px; color: var(--dim) }
+.window { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #242628 }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; margin-top: 48px }
+.three p { margin-top: 4px }
+
+/* the same bar as the band and the audience hear it */
+.heard { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px 24px; align-items: center }
+.heard h3 { font-size: 17px }
+.track { position: relative; height: 128px }
+.track svg { width: 100%; max-width: none; height: 100%; fill: none; stroke-width: 2px }
+.track path { vector-effect: non-scaling-stroke }
+.track .verse { stroke: rgb(var(--c) / .72) }
+.track .chorus { stroke: rgb(var(--c) / .72) }
+.band svg { opacity: .42 }
+.clicks { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); font-weight: 500; color: var(--say) }
+.clicks span { position: relative; padding-left: 10px; line-height: 24px; white-space: nowrap }
+.clicks span::before { content: ""; position: absolute; left: 0; top: 34px; bottom: 0; width: 2px; background: #b4b4b4 }
+.clicks span:nth-child(4n + 1)::before { top: 4px; background: #fff }
+
+.more { margin-top: clamp(72px, 9vw, 120px) }
+.check { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px 64px; align-items: center }
+.check p { margin-top: 20px }
+.check figure { margin: 0 }
+
+/* the three layouts, one at a time */
+.looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: clamp(32px, 4.5vw, 56px) 0 0; padding: 0; border: 0; min-width: 0 }
+.looks label { order: -1; padding: 14px 16px 16px; background: var(--key); border-radius: 3px; font-size: 15px; line-height: 1.6; color: var(--dim); cursor: pointer; transition: background-color .15s }
+.looks label:hover { background: var(--key-up) }
+.looks label strong { display: block; color: var(--less); font-weight: 500; font-size: 17px }
+.looks :checked + label { background: #3d3d3d; color: #b8b8b5 }
+.looks :checked + label strong { color: #f0f0ee }
+.looks :focus-visible + label { outline: 2px solid var(--say); outline-offset: 2px }
+.looks .window { grid-column: 1 / -1; margin-top: 12px }
+@supports selector(:has(a)) {
+  .looks .window { display: none }
+  .looks:has(#look-0:checked) .window:nth-of-type(1), .looks:has(#look-1:checked) .window:nth-of-type(2), .looks:has(#look-2:checked) .window:nth-of-type(3) { display: block }
+}
+
+/* phones */
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr); gap: 40px 48px; align-items: start }
+.pair .say2 { display: block; align-self: center }
+.pair .say2 p { margin-top: 20px }
+.pair figure { margin: 0 }
+.phone-shot { border: 1px solid rgb(255 255 255 / .16); border-radius: 32px; overflow: hidden; background: var(--ground); padding: 10px 0 }
+.pair figcaption strong { display: block; color: var(--say); font-weight: 500; font-size: 17px }
+
+/* what happens when */
+.when { margin-top: clamp(32px, 4.5vw, 56px); border-top: 1px solid var(--line) }
+.when div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8px 64px; padding-block: 28px; border-bottom: 1px solid var(--line) }
+.when dt { color: var(--say); font-size: clamp(20px, 2vw, 24px); line-height: 1.5; font-weight: 500 }
+.when dd { margin: 0 }
+.note { margin-top: 20px; font-size: 15px; color: var(--dim) }
+
+/* facts for whoever asks */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 48px; margin-top: clamp(32px, 4.5vw, 56px) }
+.facts dt { color: var(--say); font-weight: 500 }
+.facts dd { margin: 0; font-size: 16px }
+
+/* four beats to install it */
+.install { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; margin-top: clamp(32px, 4.5vw, 56px) }
+.install .go { margin-top: 12px }
+.install .note { margin-top: 12px }
+.install ol { list-style: none; padding: 0; margin-top: 28px; counter-reset: beat }
+.install li { position: relative; padding: 0 0 24px 72px; counter-increment: beat }
+.install li::before { content: counter(beat); position: absolute; left: 0; top: 2px; width: 48px; height: 48px; display: grid; place-items: center; background: rgb(var(--c) / .36); color: #f0e6d8; font-weight: 600; font-size: 20px; line-height: 1 }
+.install li:first-child::before { background: rgb(var(--c) / .92); color: #141414 }
+.install li strong { display: block; color: var(--say); font-weight: 500 }
+
+/* questions */
+.asked { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px 64px }
+.asked details { border-bottom: 1px solid var(--line) }
+.asked details:first-child { border-top: 1px solid var(--line) }
+.asked summary { display: flex; justify-content: space-between; gap: 24px; padding-block: 16px; color: var(--say); font-weight: 500; cursor: pointer; list-style: none }
+.asked summary::-webkit-details-marker { display: none }
+.asked summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: 8px 4px 0 0; border: solid var(--less); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s var(--ease) }
+.asked [open] summary::after { transform: translateY(5px) rotate(225deg) }
+.asked details p { padding-bottom: 20px }
+
+.end { margin-top: var(--apart); border-top: 1px solid var(--line); padding-block: 40px 64px; font-size: 15px; color: var(--dim) }
+.end nav { display: flex; flex-wrap: wrap; gap: 8px 32px }
+.end nav a { color: var(--less); text-decoration: none }
+.end nav a:hover { color: var(--say) }
+.end p { margin-top: 24px; max-width: 60em }
+
+/* ---- smaller screens */
+
+@media (max-width: 1080px) {
+  .top .wrap { gap: 24px }
+  .map a { font-size: 0; line-height: 0; padding: 0 }
+  .map a::after { margin: 0 }
+  .map i { top: calc(50% - 5px) }
+}
+@media (max-width: 860px) {
+  .hero, .say2, .when div, .install, .asked, .check { grid-template-columns: minmax(0, 1fr) }
+  .facts, .three { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 20px }
+  .pair .say2 { grid-column: 1 / -1 }
+  .desk { grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 24px }
+  .keys { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 72px }
+  .keys .play { grid-column: auto; min-height: 0 }
+  .lanes { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .lane { min-height: 64px }
+  .lane:first-child { grid-column: span 2 }
+}
+@media (max-width: 600px) {
+  html { font-size: 16px; scroll-padding-top: 80px }
+  .top .wrap { flex-wrap: wrap; justify-content: space-between; gap: 0 16px; height: 68px; align-content: center }
+  .top .side { gap: 20px }
+  .map { order: 3; flex-basis: 100%; height: 12px; align-items: end }
+  .map a { justify-content: end }
+  .map i { top: auto; bottom: -2px; height: 8px }
+  .hero .say p { font-size: 17px }
+  .big { height: 21cqi; font-size: 17.5cqi }
+  .strip { grid-template-columns: minmax(0, 1fr) 104px }
+  .beats { gap: 4px }
+  .next { padding: 0 10px; font-size: 18px }
+  .cue { font-size: 13px }
+  .rule { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px }
+  .rule > i { display: none }
+  .step { padding: 0 0 5px 10px; line-height: 47px; background: rgb(var(--c) / .16); font-size: 15px; color: #d0d0ce }
+  .step[data-at=now] { background: rgb(var(--c) / .92); color: #141414 }
+  .step[data-at=past]::after, .step::after { display: none }
+  .step.queued::before { inset: 0; width: auto; height: auto; background: none; border: 1.5px solid var(--say) }
+  .facts, .three { grid-template-columns: minmax(0, 1fr); gap: 24px }
+  .looks label { padding: 10px 8px 12px 10px; font-size: 13px; line-height: 1.5 }
+  .looks label strong { font-size: 15px }
+  .heard { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .heard .track { height: 104px; margin-bottom: 16px }
+  /* the bar before the chorus, and its first beat */
+  .track { overflow: hidden }
+  .track svg, .clicks { width: 160% }
+  .clicks { right: auto; font-size: 15px }
+  .clicks span { padding-left: 8px }
+  .wide { overflow: hidden }
+  .wide img { width: 200%; max-width: none }
+  .pair figcaption { font-size: 14px; line-height: 1.6 }
+  .phone-shot { border-radius: 20px; padding: 6px 0 }
+  .install li { padding-left: 60px }
+  .install li::before { width: 40px; height: 40px; font-size: 18px }
+}
+@media (max-width: 370px) {
+  .step { padding-left: 7px; font-size: 14px }
+  .lane { padding-inline: 9px; font-size: 14px }
+  .lane b { left: 9px }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *, ::before, ::after { transition-duration: 0s !important }
+}
+@media (forced-colors: active) {
+  .beats i, .map a::after, .step::after, .lane i, .install li::before { forced-color-adjust: none }
+}
