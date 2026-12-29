@@ -55,7 +55,10 @@
 
 ## สร้างเองจากโค้ด
 
-ต้องมี [Rust](https://rustup.rs) ส่วนบน Mac ต้องมี Xcode Command Line Tools ด้วย (`xcode-select --install`)
+ต้องมี [Rust](https://rustup.rs) กับเครื่องมือของแต่ละระบบ
+
+- Mac: Xcode Command Line Tools (`xcode-select --install`)
+- Windows: Visual Studio Build Tools ที่เลือก C++ ไว้ และ [LLVM](https://releases.llvm.org) ยังไม่เคยลองสร้างบน Windows ตัวติดตั้งที่แจกสร้างจาก Mac
 
 ```sh
 cd app
@@ -129,7 +132,12 @@ Change them, or assign MIDI pedals, in Settings > Controls.
 
 ### Building it
 
-You need [Rust](https://rustup.rs), and on a Mac the Xcode Command Line Tools (`xcode-select --install`). Then, in `app/`:
+You need [Rust](https://rustup.rs), and the tools of your system:
+
+- Mac: the Xcode Command Line Tools (`xcode-select --install`)
+- Windows: the Visual Studio Build Tools with C++, and [LLVM](https://releases.llvm.org). Building there hasn't been tried yet, as the Windows version is made on a Mac
+
+Then, in `app/`:
 
 ```sh
 cargo run                         # opens the app
