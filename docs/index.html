@@ -54,7 +54,7 @@
     </nav>
     <div class="side">
       <button class="mini" type="button" hidden><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0h3.500v12H0zM6.500 0H10v12H6.500z"/></svg><span></span><span class="sr">หยุดเพลง</span></button>
-      <a href="en/" hreflang="en" lang="en">English</a>
+      <a href="en/index.html" hreflang="en" lang="en">English</a>
       <a href="https://github.com/armm29393/vamp-live">GitHub</a>
     </div>
   </div>
@@ -126,7 +126,7 @@
   </figure>
   <div class="three">
     <div><h3>มีแค่ช่องหูฟังก็เล่นได้</h3><p>คลิกกับไกด์ออกซ้าย ดนตรีออกขวา ใช้สายแยกซ้ายขวาเส้นเดียวเข้ามิกเซอร์</p></div>
-    <div><h3>มีออดิโออินเทอร์เฟซก็แยกได้อีก</h3><p>เลือกช่องออกของกลอง เบส คีย์บอร์ด หรือแพดได้ที⁠ละกลุ่ม แล้วให้คนคุมเสียงผสมเอง</p></div>
+    <div><h3>มีออดิโอ<span class="k">อินเทอร์เฟซ</span>ก็แยกได้อีก</h3><p>เลือกช่องออกของกลอง เบส คีย์บอร์ด หรือแพดได้ที⁠ละกลุ่ม แล้วให้คนคุมเสียงผสมเอง</p></div>
     <div><h3>ช่วงพูดไม่เงียบเกินไป</h3><p>เปิดแพดเสียงยาวตามคีย์เพลงคลอไว้ ตอนอธิษฐาน พูดคุย หรือรอขึ้นเพลงใหม่</p></div>
   </div>
 </section>
@@ -192,7 +192,7 @@
   <h2>ถ้ามีอะไรพังกลางเพลง</h2>
   <dl class="when">
     <div><dt>หน้าต่างแอปค้างหรือพัง</dt><dd>เพลงเล่นต่อ แป้น MIDI กับมือถือยังสั่งเปลี่ยนท่อนและไปเพลงถัดไปได้ ถ้าหน้าต่างหายไป แอปจะเปิดหน้าต่างใหม่ให้เอง</dd></div>
-    <div><dt>สายออดิโออินเทอร์เฟซหลุด</dt><dd>เพลงหยุดรอที่ต้นห้องนั้น แอปไม่ย้ายไปเล่นออกลำโพงอื่นเอง คลิกจึงไม่หลุดออกไปให้คนดูได้ยิน เสียบกลับแล้วกดเล่นต่อได้เลย</dd></div>
+    <div><dt>สายออดิโอ<span class="k">อินเทอร์เฟซ</span>หลุด</dt><dd>เพลงหยุดรอที่ต้นห้องนั้น แอปไม่ย้ายไปเล่นออกลำโพงอื่นเอง คลิกจึงไม่หลุดออกไปให้คนดูได้ยิน เสียบกลับแล้วกดเล่นต่อได้เลย</dd></div>
     <div><dt>Wi-Fi หลุดหรือมือถือแบตหมด</dt><dd>คอมเล่นต่อเหมือนไม่มีอะไรเกิดขึ้น มือถือกลับมาเมื่อไรก็คุมต่อได้</dd></div>
   </dl>
   <p class="note">ทั้งสามเรื่องนี้จำลองบน Mac แล้ว ยังไม่ได้ลองดึงสายจริงกลางงาน และยังไม่ได้ลองบน Windows</p>
@@ -201,7 +201,7 @@
 <section id="facts" class="part wrap">
   <h2><span>รายละเอียด</span><span>สำหรับคนคุมเสียง</span></h2>
   <dl class="facts">
-    <div><dt>เสียงออก</dt><dd>เลือกช่องออกได้ที⁠ละกลุ่มเสียง เท่าที่ออดิโออินเทอร์เฟซมี</dd></div>
+    <div><dt>เสียงออก</dt><dd>เลือกช่องออกได้ที⁠ละกลุ่มเสียง เท่าที่ออดิโอ<span class="k">อินเทอร์เฟซ</span>มี</dd></div>
     <div><dt>MIDI เข้า</dt><dd>ตั้งแป้นหรือปุ่มไหนให้สั่งอะไรก็ได้</dd></div>
     <div><dt>MIDI ออก</dt><dd>ให้เพลงส่งโน้ต CC หรือ program change ไปคุมไฟและเนื้อเพลงตามท่อน</dd></div>
     <div><dt>Timecode</dt><dd>ส่ง SMPTE (LTC) ออกช่องเสียงที่เลือก</dd></div>
@@ -240,6 +240,7 @@
         <li><strong>กด More info</strong>ถ้าขึ้นหน้าต่าง Windows protected your PC</li>
         <li><strong>กด Run anyway</strong>แล้วแอปจะเปิดขึ้นมา</li>
       </ol>
+      <p class="note">โปรแกรมป้องกันไวรัสบางตัวลบแอปที่ยังไม่ได้ลงทะเบียนทิ้ง ถ้าเจอแบบนี้ <a href="https://github.com/armm29393/vamp-live/issues">บอกเราว่าใช้ตัวไหนอยู่</a></p>
     </div>
   </div>
 </section>
@@ -267,7 +268,7 @@
       <a href="https://github.com/armm29393/vamp-live/releases">ทุกรุ่นที่ออก</a>
       <a href="https://github.com/armm29393/vamp-live/issues">แจ้งปัญหา</a>
       <a href="https://github.com/armm29393/vamp-live/tree/main/app/lang">ช่วยแปลภาษา</a>
-      <a href="en/" hreflang="en" lang="en">English</a>
+      <a href="en/index.html" hreflang="en" lang="en">English</a>
     </nav>
     <p>Vamp Live ไม่เกี่ยวข้องกับ MultiTracks, Ableton, Apple หรือ Microsoft ชื่อเหล่านี้เป็นเครื่องหมายการค้าของแต่ละเจ้าของ ฟอนต์ Bai Jamjuree ใช้ตาม <a href="fonts/OFL.txt">SIL Open Font License</a></p>
   </div>
