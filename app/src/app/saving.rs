@@ -1,6 +1,7 @@
 //! Setlists and settings on the disk, and undo.
 use super::files::open_shared;
 use super::*;
+use crate::screen::thai::plain;
 use crate::screen::theme::THEMES;
 
 pub(super) fn tidy(mut s: Settings) -> Settings {
@@ -94,6 +95,22 @@ impl App {
         l.sort_by(|a, b| (day::day(&b.2), &b.2).cmp(&(day::day(&a.2), &a.2)).then(a.1.cmp(&b.1)));
         self.lists = l;
     }
+    /// What there is to begin with: no songs, and a name that says so in the language in use.
+    pub fn blank_list(&self) -> Setlist {
+        Setlist { id: new_id(), title: plain(self.t("เซ็ตลิสต์ใหม่", "New setlist")), ..Default::default() }
+    }
+    /// Is the open setlist still like that? The language may have been another one when it was made.
+    pub fn is_blank(&self) -> bool {
+        let s = &self.set;
+        s.songs.is_empty() && s.date.is_empty() && s.notes.is_empty() && self.tongues().iter().any(|l| s.title == plain(l.t("เซ็ตลิสต์ใหม่", "New setlist")))
+    }
+    /// Calls it by its name in the language that was chosen just now. That is no step to undo.
+    pub fn name_blank(&mut self) {
+        if self.is_blank() {
+            self.set.title = self.blank_list().title;
+            self.last_seen = Arc::new(self.set.clone());
+        }
+    }
     /// Opens another setlist, after asking when the open one can't be saved.
     pub fn open_list(&mut self, s: Setlist) {
         self.autosave(true);
@@ -143,7 +160,7 @@ impl App {
         }
         self.changed = Instant::now();
         let mut r = Ok(());
-        if self.set != self.saved && self.set.id != 0 && !self.busy.contains(&"demo") {
+        if self.set != self.saved && self.set.id != 0 {
             r = store(&self.set, &mut self.saved, |s| {
                 save_json(&Self::list_path(s.id), s)?;
                 save_json(&data_dir().join("last.json"), &s.id)

@@ -35,6 +35,7 @@ fn import_save_and_come_back() {
     std::fs::write(song.join("My Song - Broken.wav"), "not really audio").unwrap();
 
     let mut a = App::new(false, Some(quiet.clone()));
+    a.make_demo();
     wait(&mut a, &|a| a.set.songs.len() == 3 && a.busy.is_empty(), "practice songs");
     a.import(vec![dir.join("in")]);
     wait(&mut a, &|a| a.intake.is_some(), "read");
@@ -315,6 +316,7 @@ fn saved_song_counts_in() {
 fn real_project_plays() {
     let als = std::path::PathBuf::from(std::env::var_os("LIVESTEMS_PROJECT").expect("LIVESTEMS_PROJECT"));
     let mut a = App::new(false, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
+    a.make_demo();
     let wait = |a: &mut App, ok: &dyn Fn(&App) -> bool, what: &str| {
         let t = Instant::now();
         while !ok(a) {
@@ -418,6 +420,7 @@ fn playback_songs() {
     };
     let was = all(&home.join("Documents/Songs"));
     let mut a = App::new(false, Some(Settings { device: Some("-".into()), keep_copies: false, ..Default::default() }));
+    a.make_demo();
     wait(&mut a, &|a| a.set.songs.len() == 3 && a.busy.is_empty(), "practice songs");
     a.open_theirs();
     wait(&mut a, &|a| a.busy.is_empty(), "looked");

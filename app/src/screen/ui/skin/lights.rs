@@ -109,7 +109,8 @@ impl App {
                 self.pin_row(ui, pins.with_max_x(now.right()), &h.s, h.e, |t| now.left() + ((t - sec.start) * k) as f32);
                 self.rule(ui, rule, h, h.e);
             }
-        } else {
+        } else if !self.hello {
+            // the first window would cut it in two
             line(&p, big.center(), Align2::CENTER_CENTER, self.t("ลากไฟล์เสียงหรือโฟลเดอร์เพลงมาวางที่นี่ได้เลย", "Drop audio files or song folders here"), plain(21.0), less(), w);
         }
 

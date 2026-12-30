@@ -254,8 +254,10 @@ impl App {
         // a click and a guide among them go by the faders on the left. The others keep their place in the song's own list
         let tracks: Vec<(usize, Track)> = self.song().map(|s| s.tracks.iter().cloned().enumerate().filter(|(_, t)| !t.for_band()).collect()).unwrap_or_default();
         if tracks.is_empty() {
-            let t = self.t("เพลงนี้ไม่มีแทร็กเสียง", "This song has no audio tracks");
-            ui.painter().text(r.center(), Align2::CENTER_CENTER, t, plain(15.0), dim());
+            if self.song().is_some() {
+                let t = self.t("เพลงนี้ไม่มีแทร็กเสียง", "This song has no audio tracks");
+                ui.painter().text(r.center(), Align2::CENTER_CENTER, t, plain(15.0), dim());
+            }
             return;
         }
         let mut moved = None;

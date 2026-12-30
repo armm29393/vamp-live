@@ -37,6 +37,7 @@ impl Rng {
 }
 fn healthy(a: &App) {
     let n = a.set.songs.len();
+    assert!(a.set.id != 0, "what is open gets saved, wherever undo led");
     assert!(a.cur < n.max(1), "current song exists");
     assert!(a.pending.is_none_or(|p| p < n), "waiting song exists");
     if let Some(k) = a.peeked() {
@@ -217,10 +218,14 @@ struct Hand {
     copied: String,
 }
 impl Hand {
-    fn new(size: Vec2) -> (Hand, App) {
+    /// For an app that is made elsewhere.
+    fn of(size: Vec2) -> Hand {
         let ctx = Context::default();
         crate::style(&ctx);
-        (Hand { ctx, size, time: 0.0, copied: String::new() }, App::new(true, Some(Settings { device: Some("-".into()), lang: Lang::En, skin: 0, ..Default::default() })))
+        Hand { ctx, size, time: 0.0, copied: String::new() }
+    }
+    fn new(size: Vec2) -> (Hand, App) {
+        (Hand::of(size), App::new(true, Some(Settings { device: Some("-".into()), lang: Lang::En, skin: 0, ..Default::default() })))
     }
     fn frame(&mut self, a: &mut App, events: Vec<egui::Event>) -> Vec<(String, Rect, Rect)> {
         self.time += 0.05;

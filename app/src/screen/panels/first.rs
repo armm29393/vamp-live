@@ -55,6 +55,7 @@ impl App {
                 let q = Rect::from_min_size(r.min + vec2((k % ROW) as f32 * (w + GAP), (k / ROW) as f32 * (34.0 + GAP)), vec2(w, 34.0));
                 if key(ui, q, Icon::None, l.name(), ink(), (self.st.lang == l).then_some(accent()), true).clicked() {
                     self.st.lang = l;
+                    self.name_blank();
                 }
             }
             ui.add_space(20.0);

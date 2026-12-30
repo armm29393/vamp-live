@@ -60,7 +60,8 @@ fn a_new_person_is_asked_first() {
         std::thread::sleep(Duration::from_millis(60));
         h.see(a);
         assert!(a.hello && !a.playing() && a.audio.sh.looping.load(Relaxed) == 0);
-        // what is chosen shows at once
+        // what is chosen shows at once, and nothing happens to a setlist that is there already, as when only the settings were lost
+        let set = a.set.clone();
         h.press(a, "ไทย");
         assert!(a.st.lang == Lang::Th && sees(h, a, "ก่อนเริ่มใช้"));
         h.press(a, "English");
@@ -73,7 +74,7 @@ fn a_new_person_is_asked_first() {
         assert!(a.hello && !a.st.greeted, "it stays until it is answered");
         h.press(a, "Skip, I've used it before");
         assert!(!a.hello && a.st.greeted && a.tour.is_none());
-        assert!(!sees(h, a, "Before you start"));
+        assert!(!sees(h, a, "Before you start") && a.set == set);
         // the same with the keyboard, and the other answer
         (a.hello, a.st.greeted) = (true, false);
         key(h, a, Key::Escape);
@@ -92,6 +93,68 @@ fn a_new_person_is_asked_first() {
         assert!(!a.hello && a.st.greeted && a.tour.is_none());
         until(h, a, "the file is given up", |a| a.reading.is_none() && a.busy.is_empty());
     });
+}
+/// Whoever knows the app begins with an empty setlist. The songs to practise on come with the tour, and into the same one.
+#[test]
+fn practice_songs_come_with_the_tour_alone() {
+    const DROP: &str = "Drop audio files or song folders here";
+    each(|h, a| {
+        a.open_list(a.blank_list());
+        let id = a.set.id;
+        a.hello = true;
+        for (l, name) in [("ไทย", "เซ็ตลิสต์ใหม่"), ("English", "New setlist")] {
+            h.press(a, l);
+            assert_eq!((a.set.id, a.set.title.as_str()), (id, name), "it is called so in the language that is chosen");
+        }
+        // behind the window the words for an empty setlist are left out where it would cut them
+        assert!(a.st.skin != 2 || h.see(a).iter().all(|x| x.0 != DROP));
+        h.press(a, "Skip, I've used it before");
+        for _ in 0..30 {
+            assert!(!a.busy.contains(&"demo") && a.set.songs.is_empty() && a.toast.is_none(), "nothing is made: {:?}", a.busy);
+            h.see(a);
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(sees(h, a, DROP) && !sees(h, a, "This song has no audio tracks"));
+        assert!(!a.can_undo(), "there is nothing before it");
+        healthy(a);
+
+        a.hello = true;
+        h.press(a, "Show me around");
+        assert!(a.busy.contains(&"demo"));
+        h.see(a);
+        // the card stands beside the play key at once, and is the only one to say what is going on
+        let (card, play) = (h.ctx.memory(|m| m.area_rect(Id::new("tour"))).unwrap(), lit(&h.ctx, &[Spot::Play])[0]);
+        assert!(!card.intersects(play) && Rect::from_min_size(Pos2::ZERO, h.size).contains_rect(card));
+        assert!(a.tour_says().unwrap().1.starts_with("The practice songs are still getting ready") && !sees(h, a, "Making the practice songs…"));
+        until(h, a, "the practice songs", |a| a.busy.is_empty() && a.due().is_none());
+        assert_eq!((a.set.id, a.set.title.as_str(), a.set.songs.len()), (id, "Practice set", 3));
+        assert_eq!(a.tour_at().map(|t| (t.0, t.1)), Some((0, false)));
+        assert!(a.tour_says().unwrap().1.starts_with("Press play"));
+    });
+}
+/// They go where they are asked for: an empty setlist with a name keeps it, and the tour takes one of its own instead.
+#[test]
+fn an_empty_setlist_with_a_name_keeps_it() {
+    let (mut h, mut a) = Hand::new(SIZES[1]);
+    ready(&mut a);
+    let named = |id: u64| Setlist { id, title: "Sunday".into(), date: "2027-01-03".into(), ..Default::default() };
+    a.open_list(named(7));
+    a.make_demo();
+    until(&mut h, &mut a, "three songs", |a| a.busy.is_empty());
+    assert_eq!((a.set.songs.len(), Setlist { songs: vec![], ..a.set.clone() }), (3, named(7)));
+    a.make_demo();
+    until(&mut h, &mut a, "three more", |a| a.busy.is_empty());
+    assert_eq!((a.set.songs.len(), a.set.id), (6, 7));
+    a.open_list(named(8));
+    a.start_tour();
+    until(&mut h, &mut a, "songs for the tour", |a| a.busy.is_empty());
+    assert!(a.set.id != 8 && a.set.title == "Practice set" && a.set.songs.len() == 3 && a.tour.is_some());
+    // whoever opens another setlist while they are being made doesn't find them in there
+    a.make_demo();
+    a.open_list(named(9));
+    until(&mut h, &mut a, "they are made", |a| a.busy.is_empty());
+    assert_eq!(a.set, named(9));
+    healthy(&a);
 }
 #[test]
 fn the_tour_finds_its_way_in_every_skin() {

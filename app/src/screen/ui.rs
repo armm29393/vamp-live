@@ -271,7 +271,7 @@ impl App {
         if let Some(t) = self.again_text() {
             y = bubble(ctx, t, y, Color32::from_rgb(0x8a, 0x4c, 0x08), ORANGE);
         }
-        let t = self.toast.as_ref().map(|t| t.0.clone()).or(busy.iter().find(|b| self.busy.contains(&b.0)).map(|b| b.1.to_string())).filter(|_| self.toast.is_some() || (self.reading.is_none() && self.saving.is_none() && !self.hello));
+        let t = self.toast.as_ref().map(|t| t.0.clone()).or(busy.iter().find(|b| self.busy.contains(&b.0)).map(|b| b.1.to_string())).filter(|_| self.toast.is_some() || (self.reading.is_none() && self.saving.is_none() && self.tour.is_none()));
         if let Some(t) = t {
             y = bubble(ctx, &t, y, quiet_bubble(), grey(0x50));
         }

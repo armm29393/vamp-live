@@ -34,7 +34,7 @@ Get it from the [download page](https://github.com/armm29393/vamp-live/releases/
 
 The app isn't registered with Apple or Microsoft yet, so your computer asks before it opens the first time. The website shows [what to press](https://armm29393.github.io/vamp-live/#install).
 
-When it first opens, the app asks for your language and whether it should be dark or light. Then it shows you around in seven short steps, which you can skip.
+When it first opens, the app asks for your language and whether it should be dark or light. Then it shows you around in seven short steps, with three practice songs to try them on. If you know your way, skip it and start with an empty setlist.
 
 ## Shortcuts
 

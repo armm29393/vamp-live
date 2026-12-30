@@ -142,17 +142,34 @@ fn a_new_setlist_never_stops_a_song() {
 #[ignore]
 fn setlists_on_the_disk() {
     let st = Settings { device: Some("-".into()), skin: 0, ..Default::default() };
-    let (mut h, _) = Hand::new(vec2(1366.0, 900.0));
+    let mut h = Hand::of(vec2(1366.0, 900.0));
     let mut a = App::new(false, Some(st));
-    // an empty folder is a new computer, where the person is asked first, and only once
+    let saved = |id: u64| load_json::<Setlist>(&App::list_path(id));
+    let on_disk = |what: &str| std::fs::read_dir(data_dir().join(what)).into_iter().flatten().count();
+    // an empty folder is a new computer, where the person is asked first, and only once. Whoever knows the app has an empty setlist
     h.press(&mut a, "Skip, I've used it before");
+    let start = Instant::now();
+    while start.elapsed().as_millis() < 1500 {
+        a.tick();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let blank = a.set.clone();
+    assert!(blank.title == "New setlist" && blank.songs.is_empty() && saved(blank.id) == Some(blank.clone()));
+    assert_eq!(["setlists", "practice songs", "cache"].map(on_disk), [1, 0, 0], "nothing is made that nobody asked for");
+    assert!(!a.can_undo(), "there is nothing before the first setlist");
+    drop(a);
+    let mut a = App::new(false, None);
+    assert!(a.set == blank && !a.hello && a.busy.is_empty(), "and it is still there after the next start");
+    // the practice songs, when they are asked for, go into it
+    a.make_demo();
     let start = Instant::now();
     while a.set.songs.is_empty() || !a.busy.is_empty() {
         a.tick();
         std::thread::sleep(Duration::from_millis(5));
         assert!(start.elapsed().as_secs() < 40, "practice songs load");
     }
-    let saved = |id: u64| load_json::<Setlist>(&App::list_path(id));
+    a.autosave(true);
+    assert!(a.set.id == blank.id && on_disk("setlists") == 1);
     a.set.songs[0].tracks[0].vol = 0.42;
     let first = a.set.clone();
     // the change from a moment ago is written before another one opens
@@ -185,4 +202,9 @@ fn setlists_on_the_disk() {
     drop(a);
     let b = App::new(false, None);
     assert!(b.set == first && !b.hello, "the next start opens what was open");
+    drop(b);
+    // whoever has settings but no setlist that can be read has used the app before: nothing is asked, and no practice songs come
+    std::fs::write(App::list_path(first.id), "{ half").unwrap();
+    let b = App::new(false, None);
+    assert!(!b.hello && b.busy.is_empty() && b.is_blank() && b.set.id != first.id && b.toast.is_some());
 }

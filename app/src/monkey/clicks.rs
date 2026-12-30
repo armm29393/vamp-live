@@ -90,8 +90,7 @@ fn click_and_pad_song_is_quick_to_make() {
             a.tick();
             std::thread::sleep(Duration::from_millis(5));
         }
-        a.set = Setlist::default();
-        a.cur = 0;
+        a.open_list(a.blank_list());
         let open = |h: &mut Hand, a: &mut App| {
             h.see(a);
             let add = h.ctx.read_response(Id::new("add song")).expect("on screen").rect.center();

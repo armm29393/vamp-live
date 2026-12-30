@@ -47,15 +47,17 @@ impl App {
                     self.say(m);
                 }
             }
-            Done::Demo(r) => {
+            Done::Demo(id, r) => {
                 self.free("demo");
                 match r {
+                    // another one was opened meanwhile, and nobody wants them in there
+                    Ok(_) if self.set.id != id => {}
                     Ok(s) => {
                         // what was changed just now is a step of its own, not part of what arrives
                         self.history();
-                        if self.set.songs.is_empty() {
-                            self.set = s;
-                            self.cur = 0;
+                        if self.is_blank() {
+                            // nobody has named it yet, so it becomes the setlist for practising
+                            self.set = Setlist { id: self.set.id, ..s };
                         } else {
                             self.set.songs.extend(s.songs);
                         }
@@ -223,7 +225,7 @@ mod tests {
         let (was, more) = (a.set.clone(), a.set.clone());
         a.new_step();
         a.set.title = "Sunday".into();
-        a.done(Done::Demo(Ok(more)));
+        a.done(Done::Demo(a.set.id, Ok(more)));
         assert_eq!((a.set.title.as_str(), a.set.songs.len()), ("Sunday", 6));
         a.undo(true);
         assert!(a.set == was, "back to {} with {} songs", a.set.title, a.set.songs.len());

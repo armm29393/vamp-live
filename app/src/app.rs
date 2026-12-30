@@ -47,7 +47,8 @@ pub enum Done {
     Voices(u64, Voices),
     /// nothing when it couldn't be made
     Pad(usize, u8, u32, Option<Arc<PadLoop>>),
-    Demo(std::io::Result<Setlist>),
+    /// for the setlist that was open when they were asked for
+    Demo(u64, std::io::Result<Setlist>),
     /// files read, waiting for the person's yes
     Read(u64, Option<(Vec<Draft>, Vec<String>)>),
     /// songs ready, whether they go into the setlist, and what went wrong
@@ -416,8 +417,14 @@ impl App {
         a.read_langs();
         a.hello = !quiet && !a.st.greeted;
         if first {
-            a.set = Setlist { id: new_id(), title: "New setlist".into(), ..Default::default() };
-            a.make_demo();
+            a.set = a.blank_list();
+            // there is nothing before it to go back to
+            a.last_seen = Arc::new(a.set.clone());
+            // songs to practise on come with the tour, for whoever wants to be shown around. Tests and pictures have them at
+            // once, and so has a run that goes wrong on purpose
+            if quiet || (cfg!(debug_assertions) && std::env::var_os("LIVESTEMS_FAIL").is_some()) {
+                a.make_demo();
+            }
         }
         let mut m = vec![];
         if let Some(name) = aside {
@@ -632,6 +639,8 @@ impl App {
             "tracks" => self.mix = MixView::Tracks,
             "pans" => (self.mix, self.pans) = (MixView::Tracks, true),
             "first" => self.hello = true,
+            // no view can follow this one, as they wait for songs
+            "empty" => self.open_list(self.blank_list()),
             "tour" => self.start_tour(),
             w if w.starts_with("tour:") => {
                 self.start_tour();
@@ -884,8 +893,9 @@ impl App {
         }
     }
     pub fn make_demo(&mut self) {
+        let id = self.set.id;
         self.busy.push("demo");
-        self.work("demo", 0, || Done::Demo(crate::sound::synth::demo_setlist(&data_dir().join("practice songs"))));
+        self.work("demo", 0, move || Done::Demo(id, crate::sound::synth::demo_setlist(&data_dir().join("practice songs"))));
     }
 
     // ---------- reading the player ----------
@@ -1432,7 +1442,7 @@ impl App {
                 if p == Self::list_path(self.set.id) {
                     // it is meant to go, so its last changes aren't written back
                     self.saved = self.set.clone();
-                    self.open_list(Setlist { id: new_id(), title: "New setlist".into(), ..Default::default() });
+                    self.open_list(self.blank_list());
                 }
                 self.refresh_lists();
             }

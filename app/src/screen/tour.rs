@@ -145,6 +145,10 @@ impl App {
         self.keep_locked();
         self.show = [true; 3];
         if self.set.songs.is_empty() && !self.busy.contains(&"demo") {
+            // an empty setlist that has a name is meant for something else, and stays on the disk as it is
+            if !self.is_blank() {
+                self.open_list(self.blank_list());
+            }
             self.make_demo();
         }
         self.tour_to(0);

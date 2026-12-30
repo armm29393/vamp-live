@@ -185,7 +185,7 @@ impl App {
         [(Tone::Auto, self.t("ตามเครื่อง", "Same as the computer")), (Tone::Dark, self.t("มืด", "Dark")), (Tone::Light, self.t("สว่าง", "Light"))]
     }
     /// All languages there are.
-    pub(super) fn tongues(&self) -> Vec<Lang> {
+    pub fn tongues(&self) -> Vec<Lang> {
         [Lang::En, Lang::Th].into_iter().chain(self.langs.list.iter().map(|p| Lang::More(p))).collect()
     }
     fn pick_lang(&mut self, ui: &mut Ui) {
