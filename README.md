@@ -87,6 +87,10 @@ The app always uses the setlists on your computer. To leave them alone, give it 
 
 ## Made by others
 
-Thai is set in Noto Sans Thai, under the SIL Open Font License. All libraries and their licences are listed in `Licences.txt`, which comes with the installers.
+Thai is set in Noto Sans Thai, under the SIL Open Font License. The guide's English voice is synthetic, made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). All libraries and their licences are listed in `Licences.txt`, which comes with the installers.
 
 Vamp Live has nothing to do with MultiTracks, Ableton, Apple or Microsoft. Their names are trademarks of their owners.
+
+## Licence
+
+© 2026 ARMM. Vamp Live is free software under the [GNU General Public License](LICENSE), version 3 or any later version. You may use it, change it and pass it on. If you pass on a version you changed, its code has to come with it, under the same licence. There is no warranty.

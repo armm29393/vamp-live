@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Writes the licences of everything other people made that is built into the app, for dist.sh to put beside it:
+"""Writes the licence of the app and those of everything other people made that is built into it, for dist.sh to put beside it:
     python3 licences.py <target> [<target> …] > Licences.txt
 Only what ends up in the program counts, not what merely helped to build it."""
 import collections, json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# the app's own licence lies beside the README. Where the public repository is put together, it waits among the files for it
+OWN = next(p for p in (os.path.join(HERE, "..", "LICENSE"), os.path.join(HERE, "github", "public", "LICENSE")) if os.path.exists(p))
 MIT = """Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
@@ -39,7 +41,16 @@ def texts(package):
 
 def main(targets):
     packages = sorted({p["id"]: p for t in targets for p in built_in(t)}.values(), key=lambda p: (p["name"], p["version"]))
-    out = ["Vamp Live is built with the work of many people. These are the parts, and the licences they come under.", ""]
+    with open(OWN, encoding="utf-8") as f:
+        own = f.read().rstrip()
+    out = [
+        "Vamp Live is free software. You may use it, change it and pass it on under the GNU General Public License, version 3 or",
+        "any later version. It comes without any warranty. The licence follows the list below, and the source is at",
+        "https://github.com/armm29393/vamp-live",
+        "",
+        "It is built with the work of many people. These are the parts, and the licences they come under.",
+        "",
+    ]
     said, names = {}, collections.defaultdict(list)
     for p in packages:
         name = f"{p['name']} {p['version']}"
@@ -56,8 +67,8 @@ def main(targets):
                 names[key].append(name)
     if any("MPL-2.0" in (p["license"] or "") for p in packages):
         out += ["", "The parts under MPL-2.0 are used unchanged. Their source is at the addresses above, and the licence at https://mozilla.org/MPL/2.0/."]
-    for key, t in said.items():
-        out += ["", "=" * 100, ", ".join(names[key]), "=" * 100, "", t]
+    for whose, t in [("Vamp Live", own)] + [(", ".join(names[key]), t) for key, t in said.items()]:
+        out += ["", "=" * 100, whose, "=" * 100, "", t]
     print("\n".join(out))
 
 
