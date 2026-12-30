@@ -1,4 +1,4 @@
-// Draws the app's icons, all sizes of both, into this folder. Only after changing how they look, from app/:
+// Draws the app's icons, all sizes of both, into this folder. Only after changing how they look, from the folder with Cargo.toml:
 //   swift assets/icon/draw.swift
 // icon.* is the one the app comes with, orange.png the other one a person can choose. The phone.png ones fill their
 // square, because a phone rounds the corners itself.

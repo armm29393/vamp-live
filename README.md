@@ -57,7 +57,7 @@ Change them, or assign MIDI pedals, in Settings > Controls.
 
 ## Another language
 
-The app speaks English and Thai. To add yours, fill in one file and open a pull request. It takes no code, and you can do it in the browser: [how to translate](app/lang/README.md).
+The app speaks English and Thai. To add yours, fill in one file and open a pull request. It takes no code, and you can do it in the browser: [how to translate](lang/README.md).
 
 ## Support
 
@@ -75,7 +75,6 @@ You need [Rust](https://rustup.rs), and the tools of your system:
 - Windows: the Visual Studio Build Tools with C++, and [LLVM](https://releases.llvm.org). Building there hasn't been tried yet, as the Windows version is made on a Mac
 
 ```sh
-cd app
 cargo run                         # opens the app
 cargo test -- --skip monkey       # unit tests
 cargo test monkey                 # tests that press the real screen, at random too
@@ -86,12 +85,12 @@ The app always uses the setlists on your computer. To leave them alone, give it 
 
 | Folder | What is in it |
 | --- | --- |
-| `app/src/sound` | The player, the sound card, and the sounds the app makes itself |
-| `app/src/app` | What holds the parts together, and runs the show when the window breaks |
-| `app/src/screen` | Everything you see and press |
-| `app/src/library` | Importing songs |
-| `app/src/system` | MIDI, the remote, and what differs between systems |
-| `app/lang` | Translations, one file for each language |
+| `src/sound` | The player, the sound card, and the sounds the app makes itself |
+| `src/app` | What holds the parts together, and runs the show when the window breaks |
+| `src/screen` | Everything you see and press |
+| `src/library` | Importing songs |
+| `src/system` | MIDI, the remote, and what differs between systems |
+| `lang` | Translations, one file for each language |
 
 ## Made by others
 

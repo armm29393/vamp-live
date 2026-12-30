@@ -45,7 +45,7 @@ The next version of the app has your language in the list, under **Settings > Ge
 
 ## See it on the screen
 
-This isn't needed for a pull request. If you have [Rust](https://rustup.rs), you can look at your language in the app before you send it. Run these from `app/`:
+This isn't needed for a pull request. If you have [Rust](https://rustup.rs), you can look at your language in the app before you send it. Run these from the top folder of the repository:
 
 ```sh
 cargo test texts                                                # checks every file here, and says what is wrong and where

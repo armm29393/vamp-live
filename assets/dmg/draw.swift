@@ -1,5 +1,5 @@
 // Draws the picture behind the icons of the Mac disk image, at both screen densities:
-//   swift assets/dmg/draw.swift <file.tiff>    (run from app/; layout.sh does it)
+//   swift assets/dmg/draw.swift <file.tiff>    (run from the folder with Cargo.toml; layout.sh does it)
 // Everything stays in the upper 330 points: Finder may show its path bar over the rest.
 import AppKit
 
