@@ -61,7 +61,11 @@ The app speaks English and Thai. To add yours, fill in one file and open a pull 
 
 ## Support
 
-Vamp Live is free. If it helps your band and you want to give something back, you can [sponsor it on GitHub](https://github.com/sponsors/armm29393), once or every month. You need a GitHub account for that.
+Vamp Live is free. If it helps your band and you want to give something back, pick the way that suits you:
+
+- [Buy Me a Coffee](https://buymeacoffee.com/armtechhit1): by card, without signing up
+- [GitHub Sponsors](https://github.com/sponsors/armm29393): once or every month, with a GitHub account
+- [EasyDonate](https://ezdn.app/armm_): PromptPay or TrueMoney, for people in Thailand
 
 ## Building it
 

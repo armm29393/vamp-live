@@ -61,7 +61,11 @@
 
 ## สนับสนุน
 
-Vamp Live ใช้ฟรี ถ้าแอปช่วยงานของวงได้และอยากตอบแทน ก็สนับสนุนผ่าน [GitHub Sponsors](https://github.com/sponsors/armm29393) ได้ จะให้ครั้งเดียวหรือทุกเดือนก็ได้ แต่ต้องมีบัญชี GitHub ก่อน
+Vamp Live ใช้ฟรี ถ้าแอปช่วยงานของวงได้และอยากตอบแทน เลือกทางที่สะดวกได้เลย
+
+- [EasyDonate](https://ezdn.app/armm_) โอนพร้อมเพย์ หรือส่งอั่งเปาทรูมันนี่
+- [Buy Me a Coffee](https://buymeacoffee.com/armtechhit1) จ่ายด้วยบัตร ไม่ต้องสมัครสมาชิก
+- [GitHub Sponsors](https://github.com/sponsors/armm29393) ให้ครั้งเดียวหรือทุกเดือนก็ได้ แต่ต้องมีบัญชี GitHub
 
 ## สร้างเองจากโค้ด
 
