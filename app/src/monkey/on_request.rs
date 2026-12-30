@@ -500,6 +500,41 @@ fn going_over_by_ear() {
     }
 }
 
+/// The recorded guide on its own with the click, as the player says it: how it counts in, and how it names what follows, in the meter
+/// `METER` at `BPM` quarters a minute. Written to the file `OUT`; it needs no data folder.
+#[test]
+#[ignore]
+fn guide_by_ear() {
+    use Kind::*;
+    let ask = |n: &str| std::env::var(n).unwrap_or_else(|_| panic!("{n} is missing"));
+    let (m, bpm) = (ask("METER"), ask("BPM").parse().unwrap());
+    let (num, den) = m.split_once('/').map(|(a, b)| (a.parse().unwrap(), b.parse().unwrap())).unwrap();
+    let t = Tempo { time: 0.0, bpm, num, den };
+    let map = [(Intro, 0), (Verse, 1), (PreChorus, 0), (Chorus, 1), (Verse, 2), (Chorus, 2), (Bridge, 0), (Breakdown, 0), (Interlude, 0), (Ending, 0)];
+    let long = t.bar_secs() * 2.0;
+    let sections = map.iter().enumerate().map(|(i, (k, n))| Section::new(*k, *n, i as f64 * long, (i + 1) as f64 * long)).collect();
+    let (_, mut a) = Hand::new(vec2(1366.0, 900.0));
+    a.st.guide_lang = RECORDED.into();
+    // nothing leads into a song without music, so it has some that can't be heard
+    let (duration, path) = (long * map.len() as f64, data_dir().join(format!("{}-by-ear.wav", std::process::id())));
+    crate::sound::pcm::write_wav(&path, &vec![0.0; (duration * 48000.0) as usize], 1, 48000).unwrap();
+    let tracks = vec![Track { id: 1, name: "Silence".into(), path: path.clone(), bus: 5, ..Default::default() }];
+    let mut s = Song { title: "Guide".into(), duration, bpm, tempos: vec![t], sections, tracks, click: true, voice_guide: true, lead_bars: 2, ..Default::default() };
+    // the words are what one listens to
+    [&mut s.click_vols, &mut s.click_vols_8].into_iter().flatten().for_each(|v| *v *= 0.4);
+    a.set.songs = vec![s];
+    a.go_song(0);
+    let t = Instant::now();
+    while !a.busy.is_empty() || a.due().is_some() || t.elapsed().as_millis() < 500 {
+        a.tick();
+        std::thread::sleep(Duration::from_millis(5));
+        assert!(t.elapsed().as_secs() < 60, "ready");
+    }
+    let (x, rate) = a.bounce(0);
+    crate::sound::pcm::write_wav(std::path::Path::new(&ask("OUT")), &x, 2, rate).unwrap();
+    let _ = std::fs::remove_file(path);
+}
+
 /// All of the cache goes and stays gone, with the setlist open: LIVESTEMS_DATA=<empty folder>, as it is the folder that is emptied.
 #[test]
 #[ignore]

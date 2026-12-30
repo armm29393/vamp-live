@@ -898,6 +898,10 @@ impl Engine {
     fn talked(&self, f: impl Fn(Talk) -> bool) -> usize {
         self.shots.iter().flatten().filter(|s| f(s.talk)).map(|s| s.delay + s.v.len() - s.pos).max().unwrap_or(0)
     }
+    /// When a name that is heard for `said` frames will be over, from the start of this block.
+    fn naming(&self, said: i64) -> i64 {
+        self.shots.iter().flatten().filter(|s| s.talk == Talk::Name).map(|s| s.delay as i64 - s.pos as i64 + said).max().unwrap_or(0)
+    }
     fn shot(&mut self, v: Voice, delay: usize, bus: usize, gain: f32, talk: Talk) {
         if gain <= 0.0 {
             return self.bin(Trash::Voice(v));
@@ -938,11 +942,13 @@ impl Engine {
     fn lead_says(&mut self, l: &Lead, d: &Deck, at: usize, gain: f32) {
         let over = d.count == Counting::Entry;
         let Some(k) = l.count.filter(|_| d.song.voice_guide || over || d.count == Counting::Section) else { return };
-        let name = d.song.elems.get(d.e).filter(|e| l.name && e.guide && (d.song.voice_guide || over)).and_then(|e| e.voice.clone());
+        let to = d.called().filter(|_| d.song.voice_guide || over);
         let gain = if over { gain * d.song.loud() } else { gain };
-        match name {
-            Some(v) => self.shot(v, at, B_GUIDE, gain, Talk::Name),
-            None => self.count(k as usize, at, gain),
+        match (l.named, to) {
+            (Some(0), Some(e)) => self.shot(e.voice.clone().unwrap(), at, B_GUIDE, gain, Talk::Name),
+            // the name isn't over yet
+            (Some(b), Some(e)) if !e.counts(b as usize, e) => {}
+            _ => self.count(k as usize, at, gain),
         }
     }
 
@@ -1135,9 +1141,12 @@ impl Engine {
             for (f, k) in el.counts.iter().filter(|c| c.0 >= a && c.0 < b.min(quiet)) {
                 self.count(*k as usize, at(*f), loud);
             }
-            if rush && self.g.count_each && target.is_some_and(|x| song.elems[x].count_in && song.elems[x].kind != Kind::CountOff) {
+            if let Some(to) = target.map(|x| &song.elems[x]).filter(|x| rush && self.g.count_each && x.count_in && x.kind != Kind::CountOff) {
                 for (f, k) in el.beats.iter().filter(|x| x.0 >= a && x.0 < b && Some(x.0) != named_at && x.1 > 0) {
-                    self.count(*k as usize, at(*f), loud);
+                    // whatever is left of the bar once the name is over
+                    if el.group == 0 || self.naming(to.said) <= at(*f) as i64 {
+                        self.count(*k as usize, at(*f), loud);
+                    }
                 }
             }
             for (k, f) in el.last_bar.iter().enumerate().filter(|c| !rush && *c.1 >= a && *c.1 < b.min(quiet) && Some(*c.1) != named_at) {
@@ -1147,6 +1156,7 @@ impl Engine {
                 match (k, name) {
                     // the name takes the place of "one"
                     (0, Some(v)) => self.shot(v, at(*f), B_GUIDE, loud, Talk::Name),
+                    (_, Some(_)) if to.is_some_and(|x| !el.counts(k, x)) => {}
                     _ if off || (self.g.count_each && to.is_some_and(|x| x.count_in)) => self.count(k, at(*f), loud),
                     _ => {}
                 }

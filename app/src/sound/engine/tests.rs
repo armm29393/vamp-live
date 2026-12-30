@@ -326,6 +326,55 @@ fn hurried_section_is_announced() {
         assert_eq!(heard, want, "asked for at {at}");
     }
 }
+/// What is counted in the last bar before a section, 120 quarters to the minute, when its name can be heard for `long` seconds.
+/// With `ask` it is asked for in a hurry, that long after the bar before that one begins.
+fn after_a_name(num: u8, den: u8, long: f64, ask: Option<f64>) -> Vec<usize> {
+    let mut g = globals();
+    g.counts = (1..14).map(|k| Arc::new(vec![k as f32 / 100.0; 500]) as Voice).collect();
+    let t = Tempo { time: 0.0, bpm: 120.0, num, den };
+    let (bar, beat) = (t.bar_secs(), t.beat_secs());
+    let mut s = Song { duration: bar * 6.0, bpm: 120.0, tempos: vec![t], voice_guide: true, click: false, ..Default::default() };
+    s.sections = (0..3).map(|i| Section::new(Kind::Verse, i + 1, i as f64 * bar * 2.0, (i + 1) as f64 * bar * 2.0)).collect();
+    s.sections.iter_mut().for_each(|x| (x.guide, x.count_in) = (true, true));
+    // the recording goes on after the word is over, as good as silent
+    let name: Vec<f32> = [vec![0.3; (long * R as f64) as usize], vec![0.001; 9000]].concat();
+    let v = Voices { sections: (2..4).map(|n| ((Kind::Verse, n), Arc::new(name.clone()) as Voice)).collect(), ..Default::default() };
+    let mut r = rig(g);
+    r.tx.send(Cmd::Load(Deck::new(Arc::new(compile(&s, &[], R, &v, None)), mix(&s)))).unwrap();
+    r.tx.send(Cmd::Play).unwrap();
+    let o = match ask {
+        Some(t) => {
+            let o = go(&mut r, t, 2);
+            r.tx.send(Cmd::Hurry(2)).unwrap();
+            [o, go(&mut r, bar - t, 2)].concat()
+        }
+        None => go(&mut r, bar * 2.0, 2).split_off((bar * R as f64) as usize * 2),
+    };
+    // a little into every beat: a number is what lies over the name, or stands alone
+    (0..num as usize).filter_map(|k| Some((o[2 * ((k as f64 * beat + 0.005) * R as f64) as usize] * 100.0).round() as usize % 30).filter(|n| *n > 0)).collect()
+}
+/// In eighth-note meters a name lasts longer than a beat. The numbers wait until it is over, and where three eighths belong together
+/// they go on with all three, after every name with the same ones.
+#[test]
+fn numbers_wait_for_a_name_in_eighth_notes() {
+    let none: [usize; 0] = [];
+    // the last one is as good as over by then
+    for long in [0.2, 0.3, 0.4, 0.5, 0.7, 0.8] {
+        assert_eq!(after_a_name(6, 8, long, None), [4, 5, 6], "{long}");
+    }
+    assert_eq!(after_a_name(6, 8, 0.9, None), none, "five and six alone would be half a group");
+    assert_eq!(after_a_name(12, 8, 0.9, None), [7, 8, 9, 10, 11, 12]);
+    assert_eq!(after_a_name(9, 8, 0.4, None), [4, 5, 6, 7, 8, 9]);
+    // no groups here
+    assert_eq!(after_a_name(7, 8, 0.2, None), [2, 3, 4, 5, 6, 7]);
+    assert_eq!(after_a_name(7, 8, 0.5, None), [3, 4, 5, 6, 7]);
+    // quarters are long enough, and stay as they were
+    assert_eq!(after_a_name(4, 4, 0.9, None), [2, 3, 4]);
+    assert_eq!(after_a_name(3, 4, 0.6, None), [2, 3]);
+    // asked for in a hurry the name comes on the second eighth, and whatever is left after it is counted
+    assert_eq!(after_a_name(6, 8, 0.6, Some(0.1)), [5, 6]);
+    assert_eq!(after_a_name(4, 4, 0.6, Some(0.1)), [3, 4]);
+}
 #[test]
 fn queueing_lets_a_repeat_go() {
     let mut r = rig(globals());

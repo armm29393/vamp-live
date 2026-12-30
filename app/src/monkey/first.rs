@@ -120,12 +120,13 @@ fn practice_songs_come_with_the_tour_alone() {
 
         a.hello = true;
         h.press(a, "Show me around");
-        assert!(a.busy.contains(&"demo"));
+        // asked before the next picture: where earlier tests left the songs in their folder, they are ready by then
+        assert!(a.busy.contains(&"demo") && a.tour_says().unwrap().1.starts_with("The practice songs are still getting ready"));
         h.see(a);
         // the card stands beside the play key at once, and is the only one to say what is going on
         let (card, play) = (h.ctx.memory(|m| m.area_rect(Id::new("tour"))).unwrap(), lit(&h.ctx, &[Spot::Play])[0]);
         assert!(!card.intersects(play) && Rect::from_min_size(Pos2::ZERO, h.size).contains_rect(card));
-        assert!(a.tour_says().unwrap().1.starts_with("The practice songs are still getting ready") && !sees(h, a, "Making the practice songs…"));
+        assert!(!sees(h, a, "Making the practice songs…"));
         until(h, a, "the practice songs", |a| a.busy.is_empty() && a.due().is_none());
         assert_eq!((a.set.id, a.set.title.as_str(), a.set.songs.len()), (id, "Practice set", 3));
         assert_eq!(a.tour_at().map(|t| (t.0, t.1)), Some((0, false)));

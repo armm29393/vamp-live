@@ -42,9 +42,9 @@ impl Deck {
     pub fn asked_at(&self) -> Option<(i64, usize)> {
         self.asked.then(|| (self.t(), self.entry.len()))
     }
-    /// The name of the section it stands in, when that is to be said.
-    fn called(&self) -> Option<Voice> {
-        self.song.elems.get(self.e).filter(|e| e.guide).and_then(|e| e.voice.clone())
+    /// The section it stands in, when its name is to be said.
+    pub(super) fn called(&self) -> Option<&RtElem> {
+        self.song.elems.get(self.e).filter(|e| e.guide && e.voice.is_some())
     }
     /// When the other song has the same beat: how many frames before its first downbeat it has to begin.
     fn beside(&self, to: &Deck) -> Option<i64> {
@@ -52,7 +52,7 @@ impl Deck {
         if self.song.silent() || a.num != b.num || !alike(a.bar, b.bar) {
             return None;
         }
-        let early = to.entry.iter().find(|l| l.name)?.at + b.bar - to.pos;
+        let early = to.entry.iter().find(|l| l.named == Some(0))?.at + b.bar - to.pos;
         (-8..b.quarter as i64).contains(&early).then_some(early.max(0))
     }
     /// Where and how it is left for `to`. `word` is how long the word takes. Music that is fading away is nothing to count over.
@@ -149,9 +149,11 @@ impl Engine {
         for (k, b) in el.beats[first..].iter().take((num * bars) as usize).enumerate() {
             let (Some(at), Some(n)) = (here(b.0), call(k as i64, num, bars)) else { continue };
             // the name takes the place of the last "one"
-            match self.next.as_ref().filter(|_| k as i64 == num * (bars - 1)).and_then(|n| n.called()) {
-                Some(v) => self.shot(v, at, B_GUIDE, gain, Talk::Name),
-                None => self.count(n as usize, at, gain),
+            let since = k as i64 - num * (bars - 1);
+            match self.next.as_ref().filter(|_| since >= 0).and_then(|n| n.called()) {
+                Some(x) if since == 0 => self.shot(x.voice.clone().unwrap(), at, B_GUIDE, gain, Talk::Name),
+                Some(x) if !el.counts(since as usize, x) => {}
+                _ => self.count(n as usize, at, gain),
             }
         }
     }

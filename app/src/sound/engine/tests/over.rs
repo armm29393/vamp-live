@@ -293,6 +293,33 @@ fn two_bars_are_counted_when_they_are_quick() {
     let at = |bpm: f64, own: f64| { let (mut s, _) = piece("or.wav", own, 1, 1, 0.1); s.bpm = bpm; bars(&s) };
     assert_eq!([at(100.0, 100.0), at(101.0, 101.0), at(130.0, 90.0), at(80.0, 130.0)], [1, 2, 2, 1]);
 }
+/// In 6/8 a name is longer than an eighth. Nobody counts over it, whether the count stands by itself or lies over the old song.
+#[test]
+fn in_six_eight_the_count_waits_for_the_name() {
+    // three bars of 4/4 are four of 6/8
+    let six = |bpm: f64, level: f32| {
+        let (mut s, p) = piece("six.wav", bpm, 3, 3, level);
+        (s.tempos[0].num, s.tempos[0].den) = (6, 8);
+        (s, p)
+    };
+    let mut v = Voices::default();
+    (1..4).for_each(|i| _ = v.sections.insert((Kind::Verse, i), Arc::new(vec![0.3; 24_000])));
+    let made = |s: &Song, p: &[Option<Arc<Pcm>>]| Deck::new(Arc::new(compile(s, p, R, &v, None)), mix(s));
+    // the old song has 120 quarters to the minute; its first section ends after 6 seconds
+    let (mut a, pa) = six(120.0, 0.5);
+    a.lead_bars = 0;
+    for (bpm, one) in [(120.0, 4.5), (100.0, 6.0 + 1.8)] {
+        let (b, pb) = six(bpm, 0.25);
+        let mut d = made(&b, &pb);
+        d.ask(None, entry(&b, 0.0, R));
+        let t = take(made(&a, &pa), 10.0, vec![(1.0, vec![Cmd::Next(Some(d)), Cmd::Go(false)])]);
+        let eighth = 30.0 / bpm;
+        let says = |k: i32| (t.o[((one + k as f64 * eighth + 0.005) * R as f64) as usize * 6 + 4] * 100.0).round() as i32;
+        // the bar before the name says one and two, half a bar apart
+        assert_eq!([-6, -5, -4, -3, -2, -1].map(says), [2, 0, 0, 4, 0, 0], "{bpm}");
+        assert_eq!([0, 1, 2, 3, 4, 5].map(says), [30, 30, 0, 8, 10, 12], "{bpm}");
+    }
+}
 #[test]
 fn only_the_music_leads_into_a_song() {
     let ((mut a, pa), (mut b, pb, _)) = (piece("oa.wav", 90.0, 3, 2, 0.5), told(3, "ow.wav", &[]));

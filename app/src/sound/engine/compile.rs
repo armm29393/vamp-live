@@ -13,8 +13,8 @@ pub struct Lead {
     pub at: i64,
     pub level: u8,
     pub count: Option<u8>,
-    /// the section's name takes the place of this count
-    pub name: bool,
+    /// beats since the section's name, in the bar that begins with it: at 0 the name takes the place of the count
+    pub named: Option<u8>,
 }
 pub struct RtElem {
     pub id: u64,
@@ -27,6 +27,8 @@ pub struct RtElem {
     pub guide: bool,
     pub count_in: bool,
     pub voice: Option<Voice>,
+    /// how long that is heard before a number may follow, in frames
+    pub said: i64,
     /// how long the bar before it is in the recording, when a guide that came with the song says something as it begins:
     /// that is where the recording names this section
     pub told: Option<i64>,
@@ -42,7 +44,18 @@ pub struct RtElem {
     /// one bar counted before this section, for the setting that asks for it
     pub lead: Vec<Lead>,
     pub num: u8,
+    /// the eighths that belong together: 3 in 6/8 and the like, 1 in 7/8, none in quarter-note meters
+    pub group: u8,
     pub quarter: f64,
+}
+impl RtElem {
+    /// Whether beat `k` of one of its bars is counted when the name of `to` was said on the first. In eighth-note meters a name lasts
+    /// longer than a beat, so the numbers wait until it is over. Where three belong together they go on with all three, and with the
+    /// second three at the soonest, so that a short name is followed by the same as a long one: "Bridge - 4 5 6", "Chorus - 4 5 6".
+    pub fn counts(&self, k: usize, to: &RtElem) -> bool {
+        let three = self.group.max(1) as usize;
+        self.group == 0 || k >= three && to.said <= (k - k % three) as i64 * self.bar / self.num.max(1) as i64
+    }
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MidiMsg {
@@ -150,8 +163,8 @@ fn count_to(s: &Song, beats: &[(f64, u8, u32)], at: f64, bars: u8, song: bool, f
         let t = down - (bars as i64 * num - k) as f64 * beat;
         let b = (k % num) as u8;
         let last = k + num >= bars as i64 * num;
-        out.push(Lead { at: fr(t), level: tp.click_level(b), count: call(k, num, bars as i64), name: !song && last && b == 0 });
-        out.extend(between(&tp, beat).map(|(o, level)| Lead { at: fr(t + o), level, count: None, name: false }));
+        out.push(Lead { at: fr(t), level: tp.click_level(b), count: call(k, num, bars as i64), named: (!song && last).then_some(b) });
+        out.extend(between(&tp, beat).map(|(o, level)| Lead { at: fr(t + o), level, count: None, named: None }));
     }
     out
 }
@@ -169,6 +182,15 @@ pub fn entry(s: &Song, t: f64, rate: u32) -> Vec<Lead> {
     let (k, at) = (s.ratio() * rate as f64, x.start + off);
     let bars = 1 + (s.tempo_at(at + 1e-4).bar_secs() * s.ratio() < QUICK_BAR - 1e-3) as u8;
     count_to(s, &s.beats(), at, bars, false, |t| (t * k).round() as i64)
+}
+
+/// A number may begin this long before a name is over: seconds, estimated.
+const OVER: f64 = 0.06;
+/// How long a name is heard before a number may follow. A recording goes on for a while after the word is over, so that ends where
+/// it is a twentieth as loud as at its loudest.
+fn heard(v: &Voice, rate: u32) -> i64 {
+    let top = v.iter().fold(0.0f32, |m, x| m.max(x.abs()));
+    v.iter().rposition(|x| x.abs() > top / 20.0).map_or(0, |i| i as i64 - (OVER * rate as f64) as i64)
 }
 
 /// Whether a recorded guide says something between two places: at least two points of its waveform in a tenth as loud as it
@@ -216,6 +238,7 @@ pub fn compile(s: &Song, pcms: &[Option<Arc<Pcm>>], rate: u32, voices: &Voices, 
             let told = before.filter(|t| !counted(*t)).map(|t| (fr(t), start - fr(t))).filter(|(at, len)| guides.iter().any(|p| speaks(p, *at, at + len * 9 / 20))).map(|x| x.1);
             let tl0 = tl;
             tl += end - start;
+            let voice = voices.sections.get(&(x.kind, x.num)).or_else(|| voices.sections.get(&(x.kind, 0))).cloned();
             RtElem {
                 id: x.id,
                 kind: x.kind,
@@ -225,7 +248,8 @@ pub fn compile(s: &Song, pcms: &[Option<Arc<Pcm>>], rate: u32, voices: &Voices, 
                 infinite: x.infinite,
                 guide: x.guide,
                 count_in: x.count_in,
-                voice: voices.sections.get(&(x.kind, x.num)).or_else(|| voices.sections.get(&(x.kind, 0))).cloned(),
+                said: voice.as_ref().map_or(0, |v| heard(v, rate)),
+                voice,
                 told,
                 clicks,
                 beats: in_sec,
@@ -234,6 +258,7 @@ pub fn compile(s: &Song, pcms: &[Option<Arc<Pcm>>], rate: u32, voices: &Voices, 
                 bar,
                 lead: if x.kind == Kind::CountOff { vec![] } else { count_to(s, &beats, x.start, 1, false, fr) },
                 num: tempo.num,
+                group: if tempo.den != 8 { 0 } else if tempo.threes() { 3 } else { 1 },
                 quarter: 60.0 / tempo.bpm * k,
             }
         })
