@@ -262,4 +262,9 @@ impl Hand {
         assert!(clip.contains_rect(r) && Rect::from_min_size(Pos2::ZERO, size).contains_rect(r), "{what} can be seen at {size:?}");
         self.press_at(a, r.center());
     }
+    /// Chooses from a menu, which shows what is chosen now while it is shut.
+    fn choose(&mut self, a: &mut App, now: &str, what: &str) {
+        self.press(a, now);
+        self.press(a, what);
+    }
 }

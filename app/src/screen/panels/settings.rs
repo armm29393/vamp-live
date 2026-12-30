@@ -185,20 +185,26 @@ impl App {
     pub(super) fn tones(&self) -> [(Tone, &'static str); 3] {
         [(Tone::Auto, self.t("ตามเครื่อง", "Same as the computer")), (Tone::Dark, self.t("มืด", "Dark")), (Tone::Light, self.t("สว่าง", "Light"))]
     }
-    fn pick_lang(&mut self, ui: &mut Ui) {
-        ui.horizontal_wrapped(|ui| {
-            // whoever ends up in a language they can't read finds the way back
-            ui.label("Language / ภาษา");
+    /// The languages to choose from, each by its own name. True when another one was chosen just now.
+    pub(super) fn lang_menu(&mut self, ui: &mut Ui, wide: f32) -> bool {
+        let was = self.st.lang;
+        ComboBox::from_id_salt("lang").width(wide).truncate().height(400.0).selected_text(crate::screen::thai::shape(was.name())).show_ui(ui, |ui| {
             for l in self.langs.clone() {
-                let b = ui.selectable_label(self.st.lang == l, crate::screen::thai::shape(l.name()));
-                let b = match l {
-                    Lang::More(p) if !p.by.is_empty() => b.on_hover_text(self.tell(msg!("แปลโดย {names}", "Translated by {names}", names = p.by.join(", ")))),
-                    _ => b,
-                };
-                if b.clicked() {
-                    self.st.lang = l;
+                let b = ui.selectable_value(&mut self.st.lang, l, crate::screen::thai::shape(l.name()));
+                if let Lang::More(p) = l {
+                    if !p.by.is_empty() {
+                        b.on_hover_text(self.tell(msg!("แปลโดย {names}", "Translated by {names}", names = p.by.join(", "))));
+                    }
                 }
             }
+        });
+        self.st.lang != was
+    }
+    fn pick_lang(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            // whoever ends up in a language they can't read finds the way back
+            ui.label("Language / ภาษา");
+            self.lang_menu(ui, 170.0);
         });
         if let Lang::More(p) = self.st.lang {
             if p.done() < 100 {

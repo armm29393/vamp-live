@@ -59,7 +59,7 @@ fn a_language_is_chosen_by_its_name() {
         let (mut h, mut a) = ready(vec2(1366.0, 900.0));
         a.langs.push(es);
         a.preview(view);
-        h.press(&mut a, "Español");
+        h.choose(&mut a, "English", "Español");
         assert_eq!(a.st.lang.code(), "es");
         sees(&mut h, &mut a, title);
         sees(&mut h, &mut a, left);

@@ -8,8 +8,6 @@ const GAP: f32 = 8.0;
 /// The picture of a tone, in the shape of the ones for the skins, and the card it lies on.
 const PIC: Vec2 = vec2(176.0, 109.0);
 const CARD: Vec2 = vec2(188.0, 147.0);
-/// This many languages in a row.
-const ROW: usize = 4;
 
 /// The skin in use as it looks in a theme. Two of them stand for "as the computer is": the one in use on the left.
 fn tone_sample(p: &Painter, r: Rect, skin: usize, l: [usize; 2]) {
@@ -40,6 +38,8 @@ impl App {
         // the screen behind it shows at once what is chosen, so it isn't hidden much
         let m = Modal::new(Id::new("first")).frame(frame).backdrop_color(Color32::from_black_alpha(90));
         let mut answer = None;
+        // the keys are for an open menu first, and Enter is for the control that the Tab key went to
+        let (menu, on) = (Popup::is_any_open(ctx), ctx.memory(|m| m.focused().is_some()));
         m.show(ctx, |ui| {
             ui.set_width(WIDE);
             ui.spacing_mut().item_spacing.y = 0.0;
@@ -48,15 +48,13 @@ impl App {
             // whoever can't read the language in use finds their own
             ui.label(RichText::new("Language / ภาษา").color(dim()));
             ui.add_space(GAP);
-            let l = self.langs.clone();
-            let (r, _) = ui.allocate_exact_size(vec2(WIDE, l.len().div_ceil(ROW) as f32 * (34.0 + GAP) - GAP), Sense::hover());
-            let w = (WIDE - GAP * (ROW - 1) as f32) / ROW as f32;
-            for (k, l) in l.into_iter().enumerate() {
-                let q = Rect::from_min_size(r.min + vec2((k % ROW) as f32 * (w + GAP), (k / ROW) as f32 * (34.0 + GAP)), vec2(w, 34.0));
-                if key(ui, q, Icon::None, l.name(), ink(), (self.st.lang == l).then_some(accent()), true).clicked() {
-                    self.st.lang = l;
-                    self.name_blank();
-                }
+            // as wide as the card under it
+            let chosen = ui.scope(|ui| {
+                ui.spacing_mut().interact_size.y = 34.0;
+                self.lang_menu(ui, CARD.x)
+            });
+            if chosen.inner {
+                self.name_blank();
             }
             ui.add_space(20.0);
             ui.label(RichText::new(self.t("โทนสี", "Tone||dark or light")).color(dim()));
@@ -93,8 +91,8 @@ impl App {
             }
         });
         let press = |k: Key| ctx.input_mut(|i| i.consume_key(Modifiers::NONE, k));
-        if answer.is_none() {
-            answer = if press(Key::Escape) { Some(false) } else if press(Key::Enter) { Some(true) } else { None };
+        if answer.is_none() && !menu {
+            answer = if press(Key::Escape) { Some(false) } else if !on && press(Key::Enter) { Some(true) } else { None };
         }
         if let Some(around) = answer {
             self.greeted(around);

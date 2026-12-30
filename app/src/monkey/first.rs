@@ -49,7 +49,7 @@ fn sees(h: &mut Hand, a: &mut App, what: &str) -> bool {
 fn a_new_person_is_asked_first() {
     each(|h, a| {
         a.hello = true;
-        for w in ["Before you start", "Language / ภาษา", "English", "ไทย", "Same as the computer", "Dark", "Light", "Show me around", "Skip, I've used it before"] {
+        for w in ["Before you start", "Language / ภาษา", "English", "Same as the computer", "Dark", "Light", "Show me around", "Skip, I've used it before"] {
             assert!(sees(h, a, w), "{w} at {:?}", h.size);
         }
         // the show waits: neither its keys on the screen nor those of the keyboard do anything
@@ -62,9 +62,14 @@ fn a_new_person_is_asked_first() {
         assert!(a.hello && !a.playing() && a.audio.sh.looping.load(Relaxed) == 0);
         // what is chosen shows at once, and nothing happens to a setlist that is there already, as when only the settings were lost
         let set = a.set.clone();
-        h.press(a, "ไทย");
-        assert!(a.st.lang == Lang::Th && sees(h, a, "ก่อนเริ่มใช้"));
         h.press(a, "English");
+        assert!(sees(h, a, "ไทย"), "the menu is open, over the window");
+        key(h, a, Key::Escape);
+        assert!(a.hello && !sees(h, a, "ไทย"), "Escape shuts the menu and leaves the window");
+        h.choose(a, "English", "ไทย");
+        assert!(a.st.lang == Lang::Th && sees(h, a, "ก่อนเริ่มใช้") && !sees(h, a, "English"));
+        h.choose(a, "ไทย", "English");
+        assert_eq!(a.st.lang, Lang::En);
         for (name, tone) in [("Light", Tone::Light), ("Dark", Tone::Dark), ("Same as the computer", Tone::Auto)] {
             h.press(a, name);
             h.see(a);
@@ -75,8 +80,16 @@ fn a_new_person_is_asked_first() {
         h.press(a, "Skip, I've used it before");
         assert!(!a.hello && a.st.greeted && a.tour.is_none());
         assert!(!sees(h, a, "Before you start") && a.set == set);
-        // the same with the keyboard, and the other answer
+        // the menu is opened with the keyboard: this Enter is not an answer
         (a.hello, a.st.greeted) = (true, false);
+        h.see(a);
+        key(h, a, Key::Tab);
+        key(h, a, Key::Enter);
+        assert!(a.hello && a.tour.is_none() && sees(h, a, "ไทย"), "the menu is open at {:?}", h.size);
+        key(h, a, Key::ArrowDown);
+        key(h, a, Key::Escape);
+        assert!(a.hello && !sees(h, a, "ไทย"));
+        // the same with the keyboard, and the other answer
         key(h, a, Key::Escape);
         assert!(!a.hello && a.st.greeted && a.tour.is_none());
         a.hello = true;
@@ -102,8 +115,8 @@ fn practice_songs_come_with_the_tour_alone() {
         a.open_list(a.blank_list());
         let id = a.set.id;
         a.hello = true;
-        for (l, name) in [("ไทย", "เซ็ตลิสต์ใหม่"), ("English", "New setlist")] {
-            h.press(a, l);
+        for (now, l, name) in [("English", "ไทย", "เซ็ตลิสต์ใหม่"), ("ไทย", "English", "New setlist")] {
+            h.choose(a, now, l);
             assert_eq!((a.set.id, a.set.title.as_str()), (id, name), "it is called so in the language that is chosen");
         }
         // behind the window the words for an empty setlist are left out where it would cut them
