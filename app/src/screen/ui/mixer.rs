@@ -140,6 +140,7 @@ impl App {
     pub(super) fn mixer(&mut self, ui: &mut Ui, r: Rect) {
         let side = Rect::from_min_max(pos2(r.right() - 226.0, r.top()), r.max);
         ui.painter().rect_filled(side, 0.0, tone(Color32::from_rgb(0x1a, 0x1c, 0x1d)));
+        spot(ui, Spot::Mixer, r);
         let r = Rect::from_min_max(pos2(r.left() + 14.0, r.top() + 16.0), pos2(r.right(), r.bottom() - LANE));
         let w = 104.0;
         // click and guide are always within reach
@@ -404,6 +405,9 @@ impl App {
         ];
         for (k, (i, l, lit, a, e)) in items.into_iter().enumerate() {
             let q = Rect::from_min_size(pos2(r.left() + 4.0, r.top() + k as f32 * (h + g)), vec2(col, h));
+            if a == Action::Infinite {
+                spot(ui, Spot::Loop, q);
+            }
             let hit = key(ui, q, if k == 0 { Icon::None } else { i }, l, grey(0xa6), lit, e).clicked();
             if hit {
                 self.act(a);

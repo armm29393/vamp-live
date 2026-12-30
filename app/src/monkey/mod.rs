@@ -5,6 +5,7 @@ mod brought;
 mod clicks;
 mod controls;
 mod fades;
+mod first;
 mod keeper;
 mod langs;
 mod lists;
@@ -71,7 +72,8 @@ fn healthy(a: &App) {
     if let Some(p) = &a.plugged {
         assert!((1..=crate::app::plugged::MOST).contains(&p.list.len()) && p.list.iter().all(|n| p.list.iter().filter(|m| m.name == n.name).count() == 1), "each new device is told about once");
     }
-    assert!(!a.stage || (a.intake.is_none() && a.reading.is_none() && a.theirs.is_none()), "nothing is brought in on stage");
+    assert!(!a.stage || (a.intake.is_none() && a.reading.is_none() && a.theirs.is_none() && !a.hello), "nothing is brought in on stage");
+    assert!(crate::screen::theme::THEMES[a.st.theme_light].light() && !crate::screen::theme::THEMES[a.st.theme].light(), "a theme for each tone");
 }
 fn run(seed: u64, size: Vec2, skin: usize) {
     // LIVESTEMS_SEED tries other orders
@@ -79,7 +81,8 @@ fn run(seed: u64, size: Vec2, skin: usize) {
     let ctx = Context::default();
     crate::style(&ctx);
     // no sound device, no file panels, nothing saved
-    let mut a = App::new(true, Some(Settings { device: Some("-".into()), snap: size.x != 1366.0, skin, ..Default::default() }));
+    let lang = if size.x == 1366.0 { Lang::Th } else { Lang::En };
+    let mut a = App::new(true, Some(Settings { device: Some("-".into()), snap: size.x != 1366.0, lang, skin, ..Default::default() }));
     let start = Instant::now();
     while a.set.songs.is_empty() || !a.busy.is_empty() {
         a.tick();
@@ -142,7 +145,7 @@ fn run(seed: u64, size: Vec2, skin: usize) {
             4 if skin > 0 && r.n(5) == 0 => a.st.skin = r.n(3),
             4 => a.edit = [Edit::Off, Edit::Setlist, Edit::Sections, Edit::Midi, Edit::Auto, Edit::Voice][r.n(6)],
             5 => {
-                let v = ["pick", "song", "settings", "outputs", "mapping", "buses", "pad", "en", "import", "import", "library", "newtype", "addto", "six", "clicks", "bare", "clicksong", "fades", "nocount", "clickpad", "clickadd", "check", "about", "metro", "metroon", "metroall", "plugged", "stage", "bench", "benched-look", "lists", "newlist"][r.n(32)];
+                let v = ["first", "tour", "tour:4", "tour:7", "light", "daylight", "pick", "song", "settings", "outputs", "mapping", "buses", "pad", "en", "import", "import", "library", "newtype", "addto", "six", "clicks", "bare", "clicksong", "fades", "nocount", "clickpad", "clickadd", "check", "about", "metro", "metroon", "metroall", "plugged", "stage", "bench", "benched-look", "lists", "newlist"][r.n(32)];
                 let whole = a.set.songs.first().is_some_and(|s| s.sections.len() > 3 && !s.autos.is_empty() && !s.midi.is_empty());
                 if v != "pick" || whole {
                     a.preview(v);
@@ -217,7 +220,7 @@ impl Hand {
     fn new(size: Vec2) -> (Hand, App) {
         let ctx = Context::default();
         crate::style(&ctx);
-        (Hand { ctx, size, time: 0.0, copied: String::new() }, App::new(true, Some(Settings { device: Some("-".into()), lang: Lang::En, ..Default::default() })))
+        (Hand { ctx, size, time: 0.0, copied: String::new() }, App::new(true, Some(Settings { device: Some("-".into()), lang: Lang::En, skin: 0, ..Default::default() })))
     }
     fn frame(&mut self, a: &mut App, events: Vec<egui::Event>) -> Vec<(String, Rect, Rect)> {
         self.time += 0.05;

@@ -25,6 +25,18 @@ pub use win::today;
 pub fn today() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64 / 86400)
 }
+/// Is this computer dark or light? None where nobody can say.
+#[cfg(target_os = "macos")]
+pub fn dark(_: &eframe::egui::Context) -> Option<bool> {
+    // a window that was told to be dark or light hears nothing more of the computer's own choice, so the app as a whole is asked
+    let main = objc2::MainThreadMarker::new()?;
+    let look = objc2_app_kit::NSApplication::sharedApplication(main).effectiveAppearance();
+    Some(look.name().to_string().contains("Dark"))
+}
+#[cfg(not(target_os = "macos"))]
+pub fn dark(ctx: &eframe::egui::Context) -> Option<bool> {
+    ctx.system_theme().map(|t| t == eframe::egui::Theme::Dark)
+}
 /// Has the system wake this thread on time, as somebody waits for what it does. Not for the sound thread, which has its own.
 #[cfg(target_os = "macos")]
 pub fn prompt() {

@@ -21,7 +21,9 @@ impl App {
         }
         let waiting = self.pending.is_some();
         let l = [self.t("ไปเพลงที่เลือก เมื่อจบท่อนนี้", "Go to the picked song after this section"), self.t("ไปเพลงที่เลือก เมื่อจบห้องนี้", "Go to the picked song after this bar"), self.t("กำลังไป", "Going||to the picked song")][self.go_stage()];
-        if key(ui, next(40.0, 4.0), Icon::Select, l, ink(), waiting.then_some(accent()), waiting && self.go_stage() < 2).clicked() {
+        let r = next(40.0, 4.0);
+        spot(ui, Spot::Go, r);
+        if key(ui, r, Icon::Select, l, ink(), waiting.then_some(accent()), waiting && self.go_stage() < 2).clicked() {
             self.act(Action::Select);
         }
         if key(ui, next(40.0, g), Icon::Next, self.t("เพลงถัดไป", "Next song"), dim(), None, some).clicked() {
@@ -87,6 +89,7 @@ impl App {
             None => (Icon::Play, self.t("เล่น", "Play").into(), GREEN),
         };
         let r = next(flex * 0.42, g);
+        spot(ui, Spot::Play, r);
         if key(ui, r, i, &l, c, on.then_some(if again == Some(Action::PlayPause) { ORANGE } else { GREEN }), some).clicked() {
             self.act(Action::PlayPause);
         }
@@ -103,6 +106,7 @@ impl App {
             return self.unlock(ui, next(lock, 0.0));
         }
         let e = key(ui, next(74.0, g), Icon::None, self.t("แก้ไข", "EDIT"), ink(), (self.edit != Edit::Off).then_some(accent()), true);
+        spot(ui, Spot::Edit, e.rect);
         Popup::menu(&e).show(|ui| {
             for (m, n) in [
                 (Edit::Off, self.t("ปิดโหมดแก้ไข", "Stop editing")),

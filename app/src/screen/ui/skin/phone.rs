@@ -15,7 +15,7 @@ impl App {
     /// None in the first skin, whose page has colours of its own.
     pub fn phone_look(&mut self) -> Option<Value> {
         // the window may not have been drawn since the theme was chosen
-        crate::screen::theme::put_on(self.st.theme);
+        crate::screen::theme::put_on(self.worn());
         let lights = match self.st.skin {
             0 => return None,
             k => k == 2,

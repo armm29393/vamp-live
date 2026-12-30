@@ -50,6 +50,7 @@ pub(super) fn trans_icon(p: &Painter, t: Transition, c: Pos2, col: Color32) {
 impl App {
     pub(super) fn tiles(&mut self, ui: &mut Ui, r: Rect) {
         let inner = Rect::from_min_max(pos2(r.left(), r.top() + 6.0), r.max);
+        spot(ui, Spot::Songs, inner);
         let mut ui = ui.new_child(UiBuilder::new().max_rect(inner).id_salt("tiles"));
         let h = inner.height();
         let art = h - 52.0;
@@ -68,6 +69,7 @@ impl App {
             if !self.stage {
                 let a = ui.interact(add, Id::new("add song"), Sense::click());
                 a.widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, "Add song"));
+                spot(ui, Spot::Add, add.with_max_y(add.bottom() + 28.0));
                 let p = ui.painter();
                 p.rect(add, 6.0, if a.hovered() { veil(12) } else { Color32::TRANSPARENT }, stroke(1.0, grey(0x3a)), StrokeKind::Inside);
                 icon(p, Icon::Plus, add.center(), 11.0, dim());

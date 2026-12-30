@@ -63,7 +63,10 @@ impl App {
         });
         self.bench.win &= open;
         if let Some(long) = start.filter(|_| !self.quiet) {
-            match Run::start(Plan::new(long, &self.st)) {
+            let mut plan = Plan::new(long, &self.st);
+            // that copy doesn't ask the computer
+            plan.st.tone = if self.is_dark() { Tone::Dark } else { Tone::Light };
+            match Run::start(plan) {
                 Ok(r) => {
                     self.bench.run = Some(r);
                     // a window of its own, which nothing here could lie over

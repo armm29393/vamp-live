@@ -167,6 +167,9 @@ impl App {
         // blocks, a row for cues, then the whole song as a thin line
         let body = Rect::from_min_max(pos2(r.left(), r.top() + 12.0), pos2(r.right(), r.bottom() - 28.0));
         let touch = Rect::from_min_max(r.min, pos2(r.right(), r.bottom() - 13.0));
+        for s in [Spot::Now, Spot::Sections] {
+            spot(ui, s, r);
+        }
         let cue_y = body.bottom() + 9.0;
         let (now, len) = (self.now(), s.map_len());
         let on = self.playing();

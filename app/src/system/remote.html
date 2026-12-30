@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -143,7 +143,7 @@ h1{font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 <body class="old">
 <div id="app">
 <header><div><h1 id="title">–</h1><div id="sub"></div></div><button id="role"></button></header>
-<div class="bar" id="off" hidden>ขาดการเชื่อมต่อ กำลังลองใหม่… · No connection, trying again…</div><div class="bar" id="warn" role="alert" hidden></div>
+<div class="bar" id="off" hidden>No connection, trying again… · ขาดการเชื่อมต่อ กำลังลองใหม่…</div><div class="bar" id="warn" role="alert" hidden></div>
 <div id="line"><div><i id="nl"></i><b id="nn"></b></div><div><i id="tl"></i><b id="tn"></b></div><div class="n"><b id="bn"></b><i id="bl"></i></div><div id="part"></div></div>
 <div id="now"><b id="sn"></b><span id="sr"></span><canvas id="strip"></canvas><div id="st"><i id="sl"></i><b id="sx"></b><em id="sw"></em></div></div>
 <div id="secs" data-v="song"></div>
@@ -157,7 +157,7 @@ h1{font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 <div class="sheet" id="setlist" hidden><div id="songs"></div></div>
 <div class="sheet" id="ask" role="dialog" aria-modal="true" hidden><div><b id="to"></b><p id="note"></p><div class="row"><button id="no"></button><button id="yes"></button></div></div></div>
 <div class="over" id="pick" hidden><h1 id="pt"></h1><button class="card" data-role="song"></button><button class="card" data-role="mix"></button><div id="tips"><span id="tip"></span><span id="how"></span><button id="full"></button></div></div>
-<div class="over" id="gate"><h1>Vamp Live Remote</h1><p>ใส่รหัส 6 หลักที่แสดงบนคอมพิวเตอร์<br>Type the 6 digits shown on the computer</p><input id="pin" inputmode="numeric" maxlength="6" aria-label="PIN"><button id="go">เชื่อมต่อ · Connect</button><p id="bad"></p></div>
+<div class="over" id="gate"><h1>Vamp Live Remote</h1><p>Type the 6 digits shown on the computer<br>ใส่รหัส 6 หลักที่แสดงบนคอมพิวเตอร์</p><input id="pin" inputmode="numeric" maxlength="6" aria-label="PIN"><button id="go">Connect · เชื่อมต่อ</button><p id="bad"></p></div>
 <script>
 const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)],ok=p=>/^\d{6}$/.test(p||'');
 // the code comes with the scanned address, and stays in it with the view this phone is used for, so that an icon on the home
@@ -166,7 +166,7 @@ const link=()=>location.hash.match(/^#(\d{6})(?:-(song|mix))?$/)||[];
 let [,mine,role]=link();role=role||localStorage.role||'';
 let pin=mine&&mine!==localStorage.old?mine:ok(localStorage.pin)?localStorage.pin:'',S=null,want=null,armed=0,page=0,tab='tracks';
 // what other languages say, by the English: asked for when the computer changes its language. After || is a note for translators
-let W={},have=0;const T=(th,en,v)=>{let t=!S||S.lang==='th'?th:(S.words===have&&W[en]||en).split('||')[0];for(const k in v)t=t.split('{'+k+'}').join(v[k]);return t};
+let W={},have=0;const T=(th,en,v)=>{let t=S&&S.lang==='th'?th:(S&&S.words===have&&W[en]||en).split('||')[0];for(const k in v)t=t.split('{'+k+'}').join(v[k]);return t};
 const put=(e,v)=>{if(e.textContent!==v)e.textContent=v},cls=(e,v)=>{if(e.className!==v)e.className=v};
 const two=(e,a,b)=>{const k=a+'\n'+b;if(e.k===k)return;e.k=k;e.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;e.append(s)}};
 const gate=on=>$('gate').hidden=!on;gate(!pin);
@@ -180,7 +180,7 @@ async function level(k,v){out.set(k,v);if(sending)return;sending=true;let bad=0;
  while(out.size){const [k,v]=out.entries().next().value;out.delete(k);if(await send(k+':'+v,1500))bad=0;else{if(++bad>4)out.clear();else if(!out.has(k))out.set(k,v);await wait(200)}}sending=false}
 
 // ---------- code and view ----------
-$('go').onclick=()=>{const v=$('pin').value.trim();put($('bad'),ok(v)?'':'รหัสมี 6 หลัก · The code has 6 digits');if(ok(v)){pin=v;poll()}};
+$('go').onclick=()=>{const v=$('pin').value.trim();put($('bad'),ok(v)?'':'The code has 6 digits · รหัสมี 6 หลัก');if(ok(v)){pin=v;poll()}};
 $('pin').oninput=e=>{const v=e.target.value,n=v.replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664).replace(/[^0-9]/g,'');if(n!==v)e.target.value=n};
 $('pin').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 // a scan while the page is open already
@@ -323,8 +323,8 @@ function show(s){const first=!S;S=s;dress(s);words();if(first&&!role)$('pick').h
 let busy=false;async function poll(){if(busy||!pin)return;busy=true;const p=pin,c=new AbortController(),t=setTimeout(()=>c.abort(),3000);try{const r=await fetch('/state',{headers:{'X-Pin':p},signal:c.signal});
  if(p!==pin){}
  else if(r.status===403){localStorage.old=p;if(localStorage.pin===p)localStorage.removeItem('pin');pin=ok(localStorage.pin)?localStorage.pin:'';
-  if(!pin){want=null;gate(true);put($('bad'),'รหัสไม่ถูกต้องหรือถูกเปลี่ยนแล้ว สแกน QR ใหม่หรือใส่รหัสใหม่ · Wrong or old code. Scan again or type the new one')}}
- else if(r.status===429){pin='';want=null;gate(true);put($('bad'),'ใส่รหัสผิดหลายครั้ง ให้ปิดแล้วเปิดรีโมตใหม่ในคอมพิวเตอร์ · Too many wrong codes. Switch the remote off and on at the computer')}
+  if(!pin){want=null;gate(true);put($('bad'),'Wrong or old code. Scan again or type the new one · รหัสไม่ถูกต้องหรือถูกเปลี่ยนแล้ว สแกน QR ใหม่หรือใส่รหัสใหม่')}}
+ else if(r.status===429){pin='';want=null;gate(true);put($('bad'),'Too many wrong codes. Switch the remote off and on at the computer · ใส่รหัสผิดหลายครั้ง ให้ปิดแล้วเปิดรีโมตใหม่ในคอมพิวเตอร์')}
  else if(r.ok){const s=await r.json();if(localStorage.old===p)localStorage.removeItem('old');localStorage.pin=p;keep();gate(false);
   // the app has been updated since this page was opened
   if(page&&s.page&&page!==s.page)return location.reload();page=s.page;

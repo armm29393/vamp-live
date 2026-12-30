@@ -4,7 +4,7 @@
 //! mutes or deletes. All greys are written as they are in the first theme and pass through `tone`, which leaves them alone
 //! there. A new grey goes through `tone` or `grey` too, never straight to the screen.
 use crate::model::Words;
-use eframe::egui::{Color32, Context, CornerRadius, Id, Shadow, Stroke};
+use eframe::egui::{self, Color32, Context, CornerRadius, Id, Shadow, Stroke};
 use std::cell::Cell;
 
 pub struct Theme {
@@ -32,7 +32,7 @@ pub const THEMES: [Theme; 12] = [
     Theme { name: Words("เที่ยงคืน", "Midnight"), black: 0.0, tint: [0.72, 0.86, 1.36], accent: rgb(0x7c8cff), fill: rgb(0x4b59cf), vu: rgb(0xa9c8ff) },
     Theme { name: Words("พลัม", "Plum"), black: 0.0, tint: [1.16, 0.8, 1.14], accent: rgb(0xf06fa8), fill: rgb(0xb53c75), vu: rgb(0xf2bcd6) },
     Theme { name: Words("อุ่น", "Warm"), black: 0.0, tint: [1.26, 0.98, 0.78], accent: rgb(0x6ba6ea), fill: rgb(0x376da8), vu: rgb(0xffd9a0) },
-    Theme { name: Words("สว่าง", "Light"), black: -1.0, tint: [1.0; 3], accent: rgb(0x2253a2), fill: rgb(0x2f6fc8), vu: rgb(0x17523e) },
+    Theme { name: Words("กระดาษ", "Paper"), black: -1.0, tint: [1.0; 3], accent: rgb(0x2253a2), fill: rgb(0x2f6fc8), vu: rgb(0x17523e) },
     Theme { name: Words("ป่าสน", "Pine"), black: 0.0, tint: [0.76, 1.08, 0.9], accent: rgb(0xdcd97f), fill: rgb(0x68661c), vu: rgb(0xbfe3b4) },
     Theme { name: Words("หินชนวน", "Slate"), black: 0.0, tint: [1.28, 1.44, 1.66], accent: rgb(0x86a8ff), fill: rgb(0x3f62bd), vu: rgb(0xc3d6ee) },
     Theme { name: Words("หมอก", "Mist"), black: -1.0, tint: [0.977, 1.001, 1.026], accent: rgb(0x3d43a6), fill: rgb(0x4b59cf), vu: rgb(0x263d72) },
@@ -186,6 +186,22 @@ pub fn vu() -> Color32 {
 /// Colours come from this theme from here on, also while nothing is drawn.
 pub fn put_on(k: usize) {
     NOW.set(k.min(THEMES.len() - 1));
+}
+/// Draws something in the colours of another theme, such as a picture of it.
+pub fn dressed_as(k: usize, draw: impl FnOnce()) {
+    let was = NOW.get();
+    put_on(k);
+    draw();
+    put_on(was);
+}
+/// Has the system draw the edge of this window as dark as what is in it. `new` is for a window that was opened just now. It is told
+/// again when the computer changes, as Windows goes by that then.
+pub fn edge(ctx: &Context, dark: bool, new: bool) {
+    let (id, now) = (Id::new(("edge", ctx.viewport_id())), (dark, ctx.system_theme()));
+    if new || ctx.data(|d| d.get_temp(id)) != Some(now) {
+        ctx.data_mut(|d| d.insert_temp(id, now));
+        ctx.send_viewport_cmd(egui::ViewportCommand::SetTheme(if dark { egui::SystemTheme::Dark } else { egui::SystemTheme::Light }));
+    }
 }
 /// Draws with this theme from here on. Called for every frame; the ready-made controls are only told when it changed.
 pub fn dress(ctx: &Context, k: usize) {

@@ -21,7 +21,7 @@ fn qr(ui: &mut Ui, text: &str) {
 }
 
 /// The plate behind something to pick by its looks: clear about which one is in use, and which one the pointer is on.
-fn chosen(ui: &Ui, r: Rect, on: bool, resp: &Response) {
+pub(super) fn chosen(ui: &Ui, r: Rect, on: bool, resp: &Response) {
     let fill = veil(if on { 14 } else if resp.hovered() { 8 } else { 0 });
     let edge = if resp.has_focus() { stroke(1.5, strong()) } else if on { stroke(2.0, accent()) } else { Stroke::NONE };
     ui.painter().rect(r, 10.0, fill, edge, StrokeKind::Inside);
@@ -131,19 +131,31 @@ impl App {
             let l = self.t("ลากแล้ว snap เข้าหัวห้อง", "Snap to bar starts when dragging");
             ui.switch(&mut self.st.snap, l);
         }
-        heading(ui, self.t("ธีมสี", "Theme"));
-        // the dark ones in a row, and the light ones under them
-        for light in [false, true] {
+        heading(ui, self.t("โทนและธีมสี", "Tone and theme"));
+        ui.horizontal_wrapped(|ui| {
+            for (t, l) in self.tones() {
+                ui.selectable_value(&mut self.st.tone, t, l);
+            }
+        });
+        // only what can be on the screen is there to choose from: one row for a tone, both when the computer decides. The one in use
+        // comes first
+        let auto = self.st.tone == Tone::Auto;
+        for light in [!self.is_dark(), self.is_dark()].into_iter().take(1 + auto as usize) {
+            if auto {
+                let when = if light { self.t("ตอนเครื่องเป็นโหมดสว่าง", "While the computer is light") } else { self.t("ตอนเครื่องเป็นโหมดมืด", "While the computer is dark") };
+                ui.add_space(2.0);
+                note(ui, when);
+            }
             ui.horizontal_wrapped(|ui| {
                 for (k, t) in theme::THEMES.iter().enumerate().filter(|(_, t)| t.light() == light) {
                     let (r, resp) = ui.allocate_exact_size(vec2(84.0, 80.0), Sense::click());
-                    let (on, name) = (self.st.theme == k, self.st.lang.words(t.name));
+                    let (on, name) = (k == if light { self.st.theme_light } else { self.st.theme }, self.st.lang.words(t.name));
                     resp.widget_info(|| WidgetInfo::selected(WidgetType::RadioButton, true, on, name));
                     chosen(ui, r, on, &resp);
                     sample(ui.painter(), Rect::from_min_size(r.min + vec2(6.0, 6.0), vec2(72.0, 50.0)), t);
                     line(ui.painter(), pos2(r.center().x, r.bottom() - 12.0), Align2::CENTER_CENTER, name, plain(12.5), if on { strong() } else { dim() }, r.width() - 6.0);
                     if resp.clicked() {
-                        self.st.theme = k;
+                        self.pick_theme(k);
                     }
                 }
             });
@@ -169,12 +181,19 @@ impl App {
             self.t("แถบงานของ Windows จะเปลี่ยนตอนเปิดแอปครั้งหน้า", "The Windows taskbar follows the next time the app starts")
         });
     }
+    pub(super) fn tones(&self) -> [(Tone, &'static str); 3] {
+        [(Tone::Auto, self.t("ตามเครื่อง", "Same as the computer")), (Tone::Dark, self.t("มืด", "Dark")), (Tone::Light, self.t("สว่าง", "Light"))]
+    }
+    /// All languages there are.
+    pub(super) fn tongues(&self) -> Vec<Lang> {
+        [Lang::En, Lang::Th].into_iter().chain(self.langs.list.iter().map(|p| Lang::More(p))).collect()
+    }
     fn pick_lang(&mut self, ui: &mut Ui) {
         self.watch_langs();
         ui.horizontal_wrapped(|ui| {
             // whoever ends up in a language they can't read finds the way back
-            ui.label("ภาษา / Language");
-            for l in [Lang::Th, Lang::En].into_iter().chain(self.langs.list.iter().map(|p| Lang::More(p))) {
+            ui.label("Language / ภาษา");
+            for l in self.tongues() {
                 let b = ui.selectable_label(self.st.lang == l, crate::screen::thai::shape(l.name()));
                 let b = match l {
                     Lang::More(p) if !p.by.is_empty() => b.on_hover_text(self.tell(msg!("แปลโดย {names}", "Translated by {names}", names = p.by.join(", ")))),
@@ -199,6 +218,15 @@ impl App {
     }
     fn tab_general(&mut self, ui: &mut Ui) {
         self.pick_lang(ui);
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            let l = self.t("ดูวิธีใช้", "Show me around");
+            // what it lays over the screen would be in the way of a song
+            if ui.add_enabled(!self.live_now(), Button::new(l)).clicked() {
+                self.start_tour();
+            }
+            note(ui, self.t("7 ขั้นสั้น ๆ บนหน้าจอหลัก", "7 short steps on the main screen"));
+        });
         heading(ui, self.t("คลิกและเสียงไกด์", "Click and voice guide"));
         let l = [
             self.t("เสียงคลิก", "Click sound"),

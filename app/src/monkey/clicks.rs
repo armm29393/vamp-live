@@ -15,7 +15,7 @@ fn metronome_click_can_be_picked() {
 /// A song's own click sound is heard whatever the settings say; without one it follows them.
 #[test]
 fn song_has_its_own_click_sound() {
-    let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let mut a = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
     let mut s = Song::click_pad();
     s.pad_on = false;
     s.name_bare();
@@ -145,7 +145,7 @@ fn click_and_pad_song_is_quick_to_make() {
 /// Click songs saved with a section called Vamp lose that name when they are opened; a name chosen by hand stays.
 #[test]
 fn old_click_song_loses_its_section_name() {
-    let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let mut a = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
     let mut s = Song::click_pad();
     (s.sections[0].kind, s.sections[0].guide, s.sections[0].count_in) = (Kind::Vamp, true, true);
     let named = s.clone();
@@ -160,7 +160,7 @@ fn old_click_song_loses_its_section_name() {
 /// It clicks evenly for as long as it runs, also over the join, and says nothing.
 #[test]
 fn click_and_pad_song_keeps_going() {
-    let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let mut a = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
     let mut s = Song::click_pad();
     s.pad_on = false;
     s.name_bare();

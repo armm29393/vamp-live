@@ -56,7 +56,7 @@ mod tests {
         }
     }
     fn ready() -> App {
-        let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+        let mut a = App::new(true, Some(Settings { device: Some("-".into()), lang: Lang::Th, ..Default::default() }));
         until(&mut a, "ready", |a| !a.set.songs.is_empty() && a.busy.is_empty() && a.due().is_none());
         a
     }

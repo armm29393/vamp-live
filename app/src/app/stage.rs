@@ -63,7 +63,7 @@ impl App {
         (self.sel_sec, self.sel_auto, self.sel_midi, self.sel_voice, self.trim) = (None, None, None, None, None);
         self.fade_drag = None;
         (self.song_win, self.bare, self.form, self.about, self.theirs, self.new_list) = (None, None, None, None, None, None);
-        (self.set_win, self.settings_win, self.lib_win, self.check_win, self.tempo_open) = (false, false, false, false, false);
+        (self.set_win, self.settings_win, self.lib_win, self.check_win, self.tempo_open, self.hello) = (false, false, false, false, false, false);
         (self.bench.win, self.bench.run) = (false, None);
     }
     /// Would this press end something the band is playing to? A song that starts ends the metronome.

@@ -107,6 +107,8 @@ impl App {
             let inks = Inks { back: c(0x12), out: c(0x1a), wave: [c(0x6f), c(0xb2)], far: [c(0x3d), c(0x4e)], lines: [c(0x30), c(0x1c)] };
             self.cut_strip(ui, at(x, 0.0, l.name, all, l.strip), &h, &tape, me, &inks)
         } else {
+            spot(ui, Spot::Now, at(x, 0.0, 4.0, l.now, block - 4.0));
+            spot(ui, Spot::Next, at(x, l.now + 10.0, 4.0, l.next, block - 4.0));
             self.names(&p, x, &l, &h);
             self.this_section(ui, at(x, 0.0, l.name, l.now, l.strip), &h, &tape);
             self.next_section(ui, at(x, l.now + 10.0, l.name, l.next, l.strip), &h, &tape, l.now);
@@ -132,6 +134,7 @@ impl App {
         let low = all.bottom() - l.foot;
         let desk = Rect::from_min_max(pos2(band.left(), y), pos2(band.right(), low - 8.0));
         if let Some(q) = if edit { self.pane(ui, desk, &h, me) } else { Some(desk) } {
+            spot(ui, Spot::Mixer, q);
             self.desk(ui, q, deep(LEVEL), l.tiny);
         }
 

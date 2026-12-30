@@ -51,7 +51,7 @@ impl App {
             }
             n if n < MANY => {
                 self.keep_locked();
-                (self.confirm, self.plugged, self.toast) = (None, None, None);
+                (self.confirm, self.plugged, self.toast, self.tour) = (None, None, None, None);
                 self.metro_win &= self.metro_on();
             }
             _ => (self.falls.plain, self.falls.song) = (true, self.song().map(|s| s.id)),
@@ -61,6 +61,7 @@ impl App {
     /// little as possible: on a Mac a second time may end the app, and the music with it.
     pub fn lost_window(&mut self) {
         self.keep_locked();
+        self.tour = None;
         self.falls = Falls { plain: true, ..Default::default() };
     }
     /// As few parts as possible, and only what a show is run with.

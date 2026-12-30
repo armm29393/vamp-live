@@ -14,6 +14,7 @@ pub mod plugged;
 pub mod ready;
 mod saving;
 pub mod stage;
+mod tone;
 
 use crate::sound::audio::{Audio, Devices};
 use crate::sound::engine::*;
@@ -324,6 +325,12 @@ pub struct App {
     pub about: Option<crate::screen::panels::About>,
     /// the songs are locked for the show
     pub stage: bool,
+    /// what the computer was when that last counted: see `follow`
+    pub dark: bool,
+    /// the window of the first start is open
+    pub hello: bool,
+    /// a person is being shown around
+    pub tour: Option<crate::screen::tour::Tour>,
     /// the press that stops a song on stage, waiting for the second one
     sure: Option<(Action, Instant)>,
     /// since when the unlock key is held, on the picture's clock
@@ -407,6 +414,7 @@ impl App {
         let mut a = App::of(quiet, st, set, audio, midi, crate::sound::audio::watch(), touch, Arc::new(pool), (tx, rx));
         a.langs = langs::Langs::of((!quiet || std::env::var_os("LIVESTEMS_DATA").is_some()).then(|| data_dir().join("lang")));
         a.read_langs();
+        a.hello = !quiet && !a.st.greeted;
         if first {
             a.set = Setlist { id: new_id(), title: "New setlist".into(), ..Default::default() };
             a.make_demo();
@@ -527,6 +535,9 @@ impl App {
             found: (vec![], None),
             about: None,
             stage: false,
+            dark: true,
+            hello: false,
+            tour: None,
             sure: None,
             held: None,
             power: (None, None),
@@ -572,6 +583,7 @@ impl App {
         self.found.1 = None;
         match w {
             "en" => self.st.lang = Lang::En,
+            "th" => self.st.lang = Lang::Th,
             // every text a third longer: shows what doesn't fit, and what nobody can translate yet
             "long" => self.st.lang = Lang::More(Pack::long()),
             // a language by its code: LIVESTEMS_VIEW=lang:es
@@ -619,7 +631,14 @@ impl App {
             "buses" => self.mix = MixView::Buses,
             "tracks" => self.mix = MixView::Tracks,
             "pans" => (self.mix, self.pans) = (MixView::Tracks, true),
-            // the newer skins
+            "first" => self.hello = true,
+            "tour" => self.start_tour(),
+            w if w.starts_with("tour:") => {
+                self.start_tour();
+                self.tour_to(w[5..].parse::<usize>().unwrap_or(1).max(1) - 1);
+            }
+            // the skins
+            "classic" => (self.st.skin, self.mix) = (0, MixView::Tracks),
             "whole" => (self.st.skin, self.mix) = (1, MixView::Buses),
             "lights" => (self.st.skin, self.mix) = (2, MixView::Buses),
             "pad" => self.mix = MixView::Pad,
@@ -679,9 +698,15 @@ impl App {
             }
             "mapping" => (self.settings_win, self.tab) = (true, Tab::Mapping),
             "look" => (self.settings_win, self.tab) = (true, Tab::Look),
-            // any theme by its English name
+            "dark" => self.st.tone = Tone::Dark,
+            "light" => self.st.tone = Tone::Light,
+            // as the computer is, with one that is light
+            "daylight" => (self.st.tone, self.dark) = (Tone::Auto, false),
+            // any theme by its English name, with the tone it is for
             w if crate::screen::theme::THEMES.iter().any(|t| t.name.1.eq_ignore_ascii_case(w)) => {
-                self.st.theme = crate::screen::theme::THEMES.iter().position(|t| t.name.1.eq_ignore_ascii_case(w)).unwrap_or(0);
+                let k = crate::screen::theme::THEMES.iter().position(|t| t.name.1.eq_ignore_ascii_case(w)).unwrap_or(0);
+                self.pick_theme(k);
+                self.st.tone = if crate::screen::theme::THEMES[k].light() { Tone::Light } else { Tone::Dark };
             }
             "lists" => {
                 self.refresh_lists();

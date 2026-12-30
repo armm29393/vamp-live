@@ -39,6 +39,8 @@ struct Root {
     far: Vec<usize>,
     /// which icon the app has now, none before it was given one
     icon: Option<usize>,
+    /// when the computer was last asked whether it is dark
+    sky: Option<Instant>,
     pace: Pace,
     #[cfg(debug_assertions)]
     fail: Fail,
@@ -136,6 +138,7 @@ impl Root {
             locked: false,
             far: vec![],
             icon: None,
+            sky: None,
             pace: Pace::new(),
             #[cfg(debug_assertions)]
             fail: Fail(std::env::var("LIVESTEMS_FAIL").ok().filter(|_| !FAILED.swap(true, std::sync::atomic::Ordering::Relaxed))),
@@ -143,7 +146,7 @@ impl Root {
     }
     /// The language in use needs its letters, and so do the names of all of them while they are there to choose from.
     fn letters(&mut self, ctx: &Context, app: &App) {
-        let names = app.langs.list.iter().filter(|_| app.settings_win).filter_map(|p| far(&p.code));
+        let names = app.langs.list.iter().filter(|_| app.settings_win || app.hello).filter_map(|p| far(&p.code));
         let mut want: Vec<usize> = far(app.st.lang.code()).into_iter().chain(names).chain(self.far.iter().copied()).collect();
         // Japanese and Chinese draw some of the same letters differently: the one in use comes first
         let mut once = std::collections::HashSet::new();
@@ -152,6 +155,16 @@ impl Root {
             ctx.set_fonts(fonts(&want));
             self.far = want;
         }
+    }
+    /// The app is as dark as the computer, unless the person wants it otherwise, and the edge of its window as dark as the app.
+    fn tone(&mut self, ctx: &Context, app: &mut App) {
+        if self.sky.is_none_or(|t| t.elapsed() >= Duration::from_secs(1)) {
+            self.sky = Some(Instant::now());
+            if let Some(dark) = system::dark(ctx) {
+                app.follow(dark);
+            }
+        }
+        screen::theme::edge(ctx, app.is_dark(), false);
     }
 }
 impl eframe::App for Root {
@@ -163,6 +176,9 @@ impl eframe::App for Root {
         #[cfg(debug_assertions)]
         let after = self.fail.before(ctx, app);
         self.letters(ctx, app);
+        if !app.quiet {
+            self.tone(ctx, app);
+        }
         app.draw(ctx);
         bench::drawn();
         let quick = self.shot.is_some() || app.live_now();

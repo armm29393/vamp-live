@@ -6,7 +6,7 @@ use super::*;
 fn sections_change_with_two_taps() {
     let ctx = Context::default();
     crate::style(&ctx);
-    let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let mut a = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
     a.set = crate::sound::synth::demo_setlist(&std::env::temp_dir().join("livestems-taps")).unwrap();
     let mut time = 0.0;
     let mut frame = |a: &mut App, dt: f64, events: Vec<egui::Event>| {
@@ -86,7 +86,7 @@ fn waveform_is_dragged_as_one() {
     for (dots, zoom) in [(1.0f32, 1.0), (2.0, 1.0), (2.0, 2.7)] {
         let ctx = Context::default();
         crate::style(&ctx);
-        let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+        let mut a = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
         a.set = crate::sound::synth::demo_setlist(&std::env::temp_dir().join("livestems-detect")).unwrap();
         a.zoom = zoom;
         let mut time = 0.0;
@@ -156,7 +156,7 @@ fn waveform_is_dragged_as_one() {
 fn a_tap_goes_to_the_start_of_a_section() {
     let ctx = Context::default();
     crate::style(&ctx);
-    let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let mut a = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
     a.set = crate::sound::synth::demo_setlist(&std::env::temp_dir().join("livestems-detect")).unwrap();
     let mut time = 0.0;
     let mut frame = |a: &mut App, dt: f64, events: Vec<egui::Event>| {
@@ -204,7 +204,7 @@ fn sections_move_by_hand() {
     for (size, set) in [(vec2(1366.0, 900.0), 1), (vec2(1060.0, 640.0), 4)] {
         let ctx = Context::default();
         crate::style(&ctx);
-        let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+        let mut a = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
         a.set = crate::sound::synth::demo_setlist(&std::env::temp_dir().join("livestems-detect")).unwrap();
         // the second time round the row is far longer than the window
         for _ in 1..set {

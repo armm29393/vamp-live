@@ -1,6 +1,7 @@
 //! Setlists and settings on the disk, and undo.
 use super::files::open_shared;
 use super::*;
+use crate::screen::theme::THEMES;
 
 pub(super) fn tidy(mut s: Settings) -> Settings {
     s.buses.resize(NBUS, BusMix::default());
@@ -21,7 +22,13 @@ pub(super) fn tidy(mut s: Settings) -> Settings {
         }
     }
     s.skin = s.skin.min(crate::screen::ui::SKINS.len() - 1);
-    s.theme = s.theme.min(crate::screen::theme::THEMES.len() - 1);
+    let light = |k: usize| THEMES.get(k).map(|t| t.light());
+    if light(s.theme) == Some(true) {
+        // there was one theme, before there was one for dark and one for light
+        (s.theme_light, s.theme, s.tone) = (s.theme, 0, Tone::Light);
+    }
+    s.theme = Some(s.theme).filter(|k| light(*k) == Some(false)).unwrap_or(0);
+    s.theme_light = Some(s.theme_light).filter(|k| light(*k) == Some(true)).unwrap_or(Settings::default().theme_light);
     s.icon = s.icon.min(crate::system::icon::ICONS.len() - 1);
     s.swipe_speed = s.swipe_speed.min(SWIPES.len() - 1);
     s.metro.tidy();
@@ -240,6 +247,38 @@ mod tests {
         let st = tidy(Settings { auto_pan: true, ..Default::default() });
         save_json(&p, &st).unwrap();
         assert_eq!(saved_settings(&p, true), (st, None));
+    }
+    /// Whoever has used the app before finds it as they left it: only a new computer begins with English, the newest skin and the tone of
+    /// the computer, and only there is anybody asked about it.
+    #[test]
+    fn an_update_leaves_the_screen_as_it_was() {
+        let new = tidy(Settings::default());
+        assert_eq!((new.lang, new.skin, new.tone, new.greeted), (Lang::En, 2, Tone::Auto, false));
+        let mut v = serde_json::to_value(Settings::default()).unwrap();
+        let o = v.as_object_mut().unwrap();
+        for k in ["lang", "skin", "tone", "theme", "theme_light", "greeted"] {
+            o.remove(k).unwrap();
+        }
+        let old = |l: &[(&str, serde_json::Value)]| {
+            let mut v = v.clone();
+            l.iter().for_each(|(k, x)| drop(v.as_object_mut().unwrap().insert(k.to_string(), x.clone())));
+            tidy(serde_json::from_value(v).unwrap())
+        };
+        let s = old(&[]);
+        assert_eq!((s.lang, s.skin, s.tone, s.theme, s.greeted), (Lang::Th, 0, Tone::Dark, 0, true), "from before there was anything to choose");
+        let s = old(&[("lang", "En".into()), ("skin", 1.into()), ("theme", 3.into())]);
+        assert_eq!((s.lang, s.skin, s.tone, s.theme, s.greeted), (Lang::En, 1, Tone::Dark, 3, true));
+        // the one theme there was may have been a light one
+        for k in [5, 9] {
+            let s = old(&[("theme", k.into())]);
+            assert_eq!((s.tone, s.theme, s.theme_light), (Tone::Light, 0, k));
+            assert_eq!(tidy(s.clone()), s, "and stays that way");
+        }
+        // numbers from a later version
+        let s = tidy(Settings { theme: 99, theme_light: 99, skin: 99, ..Default::default() });
+        assert_eq!((s.theme, s.theme_light, s.skin), (0, 5, 2));
+        let s = tidy(Settings { theme_light: 3, ..Default::default() });
+        assert_eq!(s.theme_light, 5, "a dark one is none for the light");
     }
     /// Settings saved before there was a metronome: they get its key, unless M already does something else.
     #[test]

@@ -12,6 +12,7 @@ mod waveform;
 
 use crate::app::*;
 pub use crate::screen::look::*;
+pub use crate::screen::tour::{spot, Spot};
 pub use skin::{skin_sample, SKINS};
 use crate::model::*;
 use eframe::egui::{self, *};
@@ -68,7 +69,7 @@ pub const WAVE_PPS: f64 = 32.0;
 pub const ZOOM: (f32, f32) = (0.3, 5.0);
 impl App {
     pub fn screen(&mut self, ctx: &Context) {
-        crate::screen::theme::dress(ctx, self.st.theme);
+        crate::screen::theme::dress(ctx, self.worn());
         crate::screen::swipe::begin(ctx, self.st.swipe, self.st.swipe_flip, SWIPES[self.st.swipe_speed].1);
         set_steady(ctx, self.stage);
         self.bench_only(ctx);
@@ -137,6 +138,7 @@ impl App {
         self.windows(ctx);
         let y = self.toasts(ctx);
         self.plugged_card(ctx, y.max(under));
+        self.tour_card(ctx);
         self.drops(ctx);
     }
     /// Setlist name in the middle, its length on the left, the sound device on the right.
@@ -155,6 +157,7 @@ impl App {
         } else {
             let l = self.t("เช็กก่อนขึ้นเวที", "Before the show");
             let q = Rect::from_min_size(pos2(x, r.top() + 4.0), vec2(142.0, r.height() - 7.0));
+            spot(ui, Spot::Check, q);
             // what is left to do shows here, without opening anything
             let mut e = marked(ui, q, self.verdict(), l, self.check_win.then_some(accent()));
             if !self.check_win {
@@ -215,7 +218,7 @@ impl App {
             return;
         }
         // typing a name must never start the show
-        if ctx.wants_keyboard_input() || self.confirm.is_some() {
+        if ctx.wants_keyboard_input() || self.confirm.is_some() || self.hello {
             return;
         }
         let (undo, redo) = ctx.input_mut(|i| {
@@ -268,7 +271,7 @@ impl App {
         if let Some(t) = self.again_text() {
             y = bubble(ctx, t, y, Color32::from_rgb(0x8a, 0x4c, 0x08), ORANGE);
         }
-        let t = self.toast.as_ref().map(|t| t.0.clone()).or(busy.iter().find(|b| self.busy.contains(&b.0)).map(|b| b.1.to_string())).filter(|_| self.toast.is_some() || (self.reading.is_none() && self.saving.is_none()));
+        let t = self.toast.as_ref().map(|t| t.0.clone()).or(busy.iter().find(|b| self.busy.contains(&b.0)).map(|b| b.1.to_string())).filter(|_| self.toast.is_some() || (self.reading.is_none() && self.saving.is_none() && !self.hello));
         if let Some(t) = t {
             y = bubble(ctx, &t, y, quiet_bubble(), grey(0x50));
         }

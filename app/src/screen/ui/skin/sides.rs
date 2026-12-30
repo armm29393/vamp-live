@@ -3,6 +3,8 @@ use super::*;
 
 /// The height of the bar on top, with the line under it.
 pub const BAR: f32 = 35.0;
+/// The keys in it touch each other. What the tour lights around one of them stays off the next.
+const NARROWER: Vec2 = vec2(4.0, 0.0);
 
 /// The name of a section over its place: a shorter one where the full one doesn't fit, and none where that doesn't either.
 /// The answer is how wide it is.
@@ -39,7 +41,9 @@ impl App {
             fit(&p, q.center(), Align2::CENTER_CENTER, l, plain(13.0), deep(LOOP), q.width() - 8.0);
         } else {
             let l = self.t("ขึ้นเวที", "Go on stage");
-            if word(ui, place(room(l)), Id::new("to stage"), l, 13.0, say(), None, true).clicked() {
+            let q = place(room(l));
+            spot(ui, Spot::Stage, q.shrink2(NARROWER));
+            if word(ui, q, Id::new("to stage"), l, 13.0, say(), None, true).clicked() {
                 self.go_on_stage();
             }
         }
@@ -57,7 +61,9 @@ impl App {
                 self.settings_win = !self.settings_win;
             }
             let l = if edit { self.t("เสร็จ", "Done") } else { self.t("แก้ไข", "Edit") };
-            if word(ui, place(room(l)), Id::new("key edit"), l, 13.0, if edit { picked().1 } else { less() }, edit.then(|| picked().0), true).clicked() {
+            let q = place(room(l));
+            spot(ui, Spot::Edit, q.shrink2(NARROWER));
+            if word(ui, q, Id::new("key edit"), l, 13.0, if edit { picked().1 } else { less() }, edit.then(|| picked().0), true).clicked() {
                 self.edit = if edit { Edit::Off } else { Edit::Sections };
             }
         }
@@ -84,6 +90,7 @@ impl App {
             if !self.stage {
                 let l = self.t("เช็กก่อนขึ้นเวที", "Before the show");
                 let q = place(room(l) + 18.0);
+                spot(ui, Spot::Check, q.shrink2(NARROWER));
                 let w = self.verdict();
                 let mut e = word(ui, q.with_min_x(q.left() + 16.0), Id::new("key check"), l, 13.0, if self.check_win { strong() } else { less() }, None, true);
                 mark(&p, w, pos2(q.left() + 13.0, y), 6.0);
@@ -129,6 +136,8 @@ impl App {
         let (on, again) = (self.playing(), self.asked_again());
         let sure = |a: Action| (again == Some(a)).then(|| lit(LOOP, 0.4));
         let [first, play, loop_, fade] = l;
+        spot(ui, Spot::Play, play);
+        spot(ui, Spot::Loop, loop_);
         if cap(ui, first, Id::new("rtz"), self.t("กลับต้นเพลง", "Return to start"), On::Pic(Icon::Rtz, size * 0.62), c(0xc4), sure(Action::Rtz), some).clicked() {
             self.act(Action::Rtz);
         }
@@ -234,6 +243,7 @@ impl App {
         let edit = self.edit != Edit::Off;
         let mut inner = ui.new_child(UiBuilder::new().max_rect(r).id_salt("songs"));
         inner.set_clip_rect(r.intersect(ui.clip_rect()));
+        spot(ui, Spot::Songs, r.with_max_y(r.top() + row * self.set.songs.len() as f32));
         let focus = self.pending.unwrap_or(self.cur);
         let jump = ui.data(|d| d.get_temp::<usize>(Id::new("tile_at"))) != Some(focus);
         let look = self.look_at.take();
@@ -255,6 +265,7 @@ impl App {
             if !self.stage {
                 let l = self.t("เพิ่มเพลง", "Add song");
                 let q = Rect::from_min_size(a.min + vec2(0.0, row * n as f32), vec2(r.width(), add));
+                spot(ui, Spot::Add, q);
                 let e = ui.interact(q, Id::new("add song"), Sense::click());
                 e.widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, "Add song"));
                 let ink = if e.hovered() { say() } else { less() };
@@ -395,6 +406,7 @@ impl App {
     /// turn, and pressed again it doesn't; `me` is the one that is up.
     pub(super) fn parts(&mut self, ui: &mut Ui, r: Rect, names: f32, h: &Here, me: usize, ink: impl Fn(usize, bool) -> Color32) {
         let k = r.width() as f64 / h.s.map_len().max(0.01);
+        spot(ui, Spot::Sections, r);
         let asked = self.audio.sh.enq.load(Relaxed);
         let edit = self.edit != Edit::Off;
         let p = ui.painter().with_clip_rect(r);

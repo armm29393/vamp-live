@@ -76,6 +76,7 @@ impl App {
         let (x0, w) = (all.left() + 14.0, all.width() - 28.0);
         let row = |y: f32, h: f32| Rect::from_min_size(pos2(x0, y), vec2(w, h));
         let songs = row(all.top() + BAR + if l.tiny { 0.0 } else { 3.0 }, l.songs);
+        spot(ui, Spot::Songs, songs);
         self.song_line(ui, songs, if l.tiny { 15.0 } else { 17.0 });
 
         let big = row(songs.bottom() + if l.tiny { 2.0 } else { 6.0 }, l.big);
@@ -97,6 +98,7 @@ impl App {
             self.rule(ui, rule, h, me);
         } else if let Some(h) = &h {
             let now = beats.with_max_x(beats.right() - 6.0 - l.next);
+            spot(ui, Spot::Now, big);
             self.big_name(&p, big, &l, h);
             self.beat_cells(ui, now, h);
             self.next_cell(ui, beats.with_min_x(now.right() + 6.0), h);
@@ -123,6 +125,7 @@ impl App {
             _ => Some(mix),
         };
         if let Some(q) = room {
+            spot(ui, Spot::Mixer, q);
             if self.mix == MixView::Tracks { self.desk(ui, q, c(0x8b), l.tiny) } else { self.upright(ui, q, if l.tiny { 6.0 } else { 10.0 }) }
         }
 
@@ -181,6 +184,7 @@ impl App {
     /// What follows, in its own colour: dim at first, and brighter with every beat of the last four bars.
     fn next_cell(&mut self, ui: &mut Ui, r: Rect, h: &Here) {
         let (t, col) = self.next_text(h);
+        spot(ui, Spot::Next, r);
         let to = h.a.to.filter(|_| !h.s.endless()).filter(|i| *i < h.s.sections.len());
         let e = ui.interact(r, Id::new("next section"), if to.is_some() { Sense::click() } else { Sense::hover() });
         e.widget_info(|| WidgetInfo::labeled(WidgetType::Button, to.is_some(), &t));
@@ -286,6 +290,7 @@ impl App {
             }
             if !self.stage {
                 let q = Rect::from_min_size(pos2(x, a.top()), vec2(wide(&p, add, plain(size)) + 26.0, r.height()));
+                spot(ui, Spot::Add, q);
                 let e = ui.interact(q, Id::new("add song"), Sense::click());
                 e.widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, "Add song"));
                 let ink = if e.hovered() || e.has_focus() { say() } else { less() };

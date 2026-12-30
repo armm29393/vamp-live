@@ -51,6 +51,29 @@ pub struct Route {
     pub stereo: bool,
 }
 
+/// Dark or light, for the whole app.
+#[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]
+pub enum Tone {
+    /// as the computer is, now and after it changes
+    Auto,
+    Dark,
+    Light,
+}
+/// What a new computer begins with changes now and then; a person who has used the app already keeps the screen they know. Settings
+/// saved before one of these came get it from here.
+mod before {
+    use super::*;
+    pub fn lang() -> Lang {
+        Lang::Th
+    }
+    pub fn tone() -> Tone {
+        Tone::Dark
+    }
+    pub fn greeted() -> bool {
+        true
+    }
+}
+
 /// The metronome as it was last set. Its numbers mean the same as a song's: the tempo counts quarters in every meter.
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq)]
 #[serde(default)]
@@ -180,11 +203,22 @@ pub const SWIPES: [(Words, f32); 4] = [(Words("ช้ามาก", "Very slow")
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
 #[serde(default)]
 pub struct Settings {
+    /// Thai in settings saved without one, as that is what the app began with
+    #[serde(default = "before::lang")]
     pub lang: Lang,
-    /// how the main screen is laid out: its place in `screen::ui::SKINS`
+    /// how the main screen is laid out: its place in `screen::ui::SKINS`. The first one in settings saved before there were others
+    #[serde(default)]
     pub skin: usize,
-    /// its place in `screen::theme::THEMES`
+    /// dark or light. Dark in settings saved before there was a choice
+    #[serde(default = "before::tone")]
+    pub tone: Tone,
+    /// what it looks like dark, and what it looks like light: their places in `screen::theme::THEMES`. Ask `App::worn` which of
+    /// them is in use
     pub theme: usize,
+    pub theme_light: usize,
+    /// the window of the first start was there. Whoever has settings from before it knows the app
+    #[serde(default = "before::greeted")]
+    pub greeted: bool,
     /// its place in `system::icon::ICONS`
     pub icon: usize,
     pub device: Option<String>,
@@ -259,9 +293,12 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            lang: Lang::Th,
-            skin: 0,
+            lang: Lang::En,
+            skin: 2,
+            tone: Tone::Auto,
             theme: 0,
+            theme_light: 5,
+            greeted: false,
             icon: 0,
             device: None,
             click_sound: 1,

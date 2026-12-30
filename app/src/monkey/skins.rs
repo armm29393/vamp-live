@@ -62,7 +62,7 @@ fn song(a: &App) -> &Song {
 fn a_skin_is_chosen_by_its_picture() {
     let (mut h, mut a) = Hand::new(SIZES[0]);
     ready(&mut a);
-    assert_eq!((a.st.skin, a.mix), (0, MixView::Tracks), "nobody gets another screen without asking");
+    assert_eq!((a.st.skin, a.mix), (0, MixView::Tracks));
     a.preview("look");
     for k in [1, 2, 0] {
         h.press(&mut a, SKINS[k].1);
@@ -70,9 +70,10 @@ fn a_skin_is_chosen_by_its_picture() {
         assert_eq!((a.st.skin, a.mix == MixView::Tracks), (k, k == 0));
         assert!(a.settings_win, "the window stays, to try the next one");
         // the theme is a choice of its own
-        h.press(&mut a, "Light");
+        for t in ["Paper", "Charcoal"] {
+            h.press(&mut a, t);
+        }
         assert_eq!(a.st.skin, k);
-        h.press(&mut a, "Charcoal");
         // the first one has this in its menu for the view
         let snap = "Snap to bar starts when dragging";
         assert_eq!(h.see(&mut a).iter().any(|x| x.0 == snap), k > 0);

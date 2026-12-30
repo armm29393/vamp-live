@@ -6,7 +6,7 @@ use super::*;
 fn close_button_is_off_while_playing() {
     let ctx = Context::default();
     crate::style(&ctx);
-    let app = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let app = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
     // the way it really runs: the keeper on its own thread, and the window drawing beside it
     let keeper = std::sync::Arc::new(crate::app::keeper::Keeper::start(app));
     let mut root = crate::Root::of(keeper.clone(), None);
@@ -40,7 +40,7 @@ fn import_window_is_quick() {
     assert_eq!((d.len(), d[0].stems.len()), (1, 18));
     let ctx = Context::default();
     crate::style(&ctx);
-    let mut a = App::new(true, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let mut a = App::new(true, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
     a.set = crate::sound::synth::demo_setlist(&dir).unwrap();
     let wait = Instant::now();
     while !a.busy.is_empty() || a.due().is_some() {
@@ -188,9 +188,11 @@ fn the_look_can_be_changed() {
     let (mut h, mut a) = Hand::new(vec2(1060.0, 640.0));
     (a.settings_win, a.tab) = (true, Tab::Look);
     for (k, t) in THEMES.iter().enumerate().rev() {
+        // the computer is as this theme is
+        a.follow(!t.light());
         h.press(&mut a, t.name.1);
-        assert_eq!(a.st.theme, k);
         h.see(&mut a);
+        assert_eq!(a.worn(), k);
         let (v, back) = (h.ctx.style().visuals.clone(), t.tone(Color32::from_rgb(0x1e, 0x20, 0x21)));
         assert_eq!((v.panel_fill, theme::bg(), theme::accent()), (back, back, t.accent()), "{}", t.name.1);
     }

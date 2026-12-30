@@ -204,8 +204,8 @@ fn form(code: &str, n: usize) -> &'static str {
 // ---------- the one in use ----------
 #[derive(Clone, Copy, Default)]
 pub enum Lang {
-    #[default]
     Th,
+    #[default]
     En,
     /// kept for as long as the app runs, so that its texts can be handed around like the ones in the code
     More(&'static Pack),

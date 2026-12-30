@@ -132,6 +132,7 @@ struct Last {
     opened: (Option<String>, Instant),
     pulse: (u32, Instant),
     stage: bool,
+    dark: bool,
     sure: Option<(Action, Instant)>,
     fader_grab: HashMap<Action, u8>,
     metro_win: bool,
@@ -180,6 +181,7 @@ impl Last {
             opened: a.opened.clone(),
             pulse: a.pulse,
             stage: a.stage,
+            dark: a.dark,
             sure: a.sure,
             fader_grab: a.fader_grab.clone(),
             metro_win: a.metro_win,
@@ -211,6 +213,7 @@ impl Last {
         // however long the window took, the device was heard of a moment ago
         a.pulse = (self.pulse.0, Instant::now());
         a.stage = self.stage;
+        a.dark = self.dark;
         a.sure = self.sure;
         a.fader_grab = self.fader_grab.clone();
         a.metro_win = self.metro_win;

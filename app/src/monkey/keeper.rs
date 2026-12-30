@@ -129,6 +129,8 @@ fn everything_a_pedal_does_is_taken_back() {
     }
     // a song that was told to come while nobody looked, and one that was taken back
     a.cur = 0;
+    // the keys and pads that were changed on the way are still being made on a busy computer, and until then nothing starts
+    wait("ready", 20, || { a.tick(); a.due().is_none() });
     a.act(Action::PlayPause);
     wait("plays", 3, || { a.tick(); a.playing() });
     a.pick_song(1);

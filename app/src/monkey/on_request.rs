@@ -7,7 +7,7 @@ use super::*;
 #[ignore]
 fn import_save_and_come_back() {
     let dir = data_dir();
-    let quiet = Settings { device: Some("-".into()), ..Default::default() };
+    let quiet = Settings { device: Some("-".into()), skin: 0, ..Default::default() };
     let wait = |a: &mut App, ok: &dyn Fn(&App) -> bool, what: &str| {
         let t = Instant::now();
         while !ok(a) {
@@ -314,7 +314,7 @@ fn saved_song_counts_in() {
 #[ignore]
 fn real_project_plays() {
     let als = std::path::PathBuf::from(std::env::var_os("LIVESTEMS_PROJECT").expect("LIVESTEMS_PROJECT"));
-    let mut a = App::new(false, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let mut a = App::new(false, Some(Settings { device: Some("-".into()), skin: 0, ..Default::default() }));
     let wait = |a: &mut App, ok: &dyn Fn(&App) -> bool, what: &str| {
         let t = Instant::now();
         while !ok(a) {

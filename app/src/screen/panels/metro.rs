@@ -90,6 +90,7 @@ impl App {
                 ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
                 ctx.send_viewport_cmd(ViewportCommand::Focus);
             }
+            crate::screen::theme::edge(ctx, self.is_dark(), new);
             let mut close = self.metro_keys(ctx);
             CentralPanel::default().frame(Frame::new().fill(ctx.style().visuals.window_fill)).show(ctx, |ui| self.metro_face(ui, size, true));
             if matches!(self.confirm, Some((_, Confirm::MetroHere))) {

@@ -141,9 +141,11 @@ fn a_new_setlist_never_stops_a_song() {
 #[test]
 #[ignore]
 fn setlists_on_the_disk() {
-    let st = Settings { device: Some("-".into()), lang: Lang::En, ..Default::default() };
+    let st = Settings { device: Some("-".into()), skin: 0, ..Default::default() };
     let (mut h, _) = Hand::new(vec2(1366.0, 900.0));
     let mut a = App::new(false, Some(st));
+    // an empty folder is a new computer, where the person is asked first, and only once
+    h.press(&mut a, "Skip, I've used it before");
     let start = Instant::now();
     while a.set.songs.is_empty() || !a.busy.is_empty() {
         a.tick();
@@ -179,6 +181,8 @@ fn setlists_on_the_disk() {
     more(&mut h, &mut a, "Delete…");
     h.press(&mut a, "Yes");
     assert!(saved(second).is_none() && a.set == first && a.lists.len() == 1);
+    a.autosave(true);
     drop(a);
-    assert!(App::new(false, None).set == first, "the next start opens what was open");
+    let b = App::new(false, None);
+    assert!(b.set == first && !b.hello, "the next start opens what was open");
 }

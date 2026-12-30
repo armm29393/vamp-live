@@ -3,6 +3,7 @@ mod about;
 mod bench;
 mod check;
 mod edit;
+mod first;
 mod lists;
 mod metro;
 mod settings;
@@ -42,6 +43,7 @@ impl App {
         if self.stage {
             return;
         }
+        self.first_window(ctx);
         self.song_window(ctx);
         self.bare_window(ctx);
         self.list_window(ctx);

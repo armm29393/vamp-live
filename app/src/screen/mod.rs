@@ -8,4 +8,5 @@ pub mod shelf;
 pub mod swipe;
 pub mod thai;
 pub mod theme;
+pub mod tour;
 pub mod ui;
