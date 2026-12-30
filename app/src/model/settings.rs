@@ -2,7 +2,7 @@
 use super::*;
 use serde::{Deserialize, Serialize};
 
-/// The guide spoken by a person; the others are the computer's own voices.
+/// The guide's voice that comes with the app; the others are the computer's own.
 pub const RECORDED: &str = "en_recorded";
 /// English in the computer's voice, which also stands in for the recordings in a copy of the app without them.
 pub const ENGLISH: &str = "en_US";
