@@ -84,6 +84,6 @@ The app always uses the setlists on your computer. To leave them alone, give it 
 
 ## Made by others
 
-The typefaces are Noto Sans Thai in the app and Bai Jamjuree on the website, both under the SIL Open Font License. All libraries and their licences are listed in `Licences.txt`, which comes with the installers.
+Thai is set in Noto Sans Thai, in the app and on the website, under the SIL Open Font License. All libraries and their licences are listed in `Licences.txt`, which comes with the installers.
 
 Vamp Live has nothing to do with MultiTracks, Ableton, Apple or Microsoft. Their names are trademarks of their owners.
