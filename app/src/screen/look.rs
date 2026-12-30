@@ -364,7 +364,7 @@ pub fn fader(ui: &mut Ui, r: Rect, id: Id, v: f32, mark: Color32, name: &str) ->
 pub fn fader_as(ui: &mut Ui, r: Rect, id: Id, v: f32, mark: Color32, name: &str, rest: f32, say: impl Fn(f32) -> String) -> Option<f32> {
     let resp = ui.interact(r, id, Sense::click_and_drag());
     resp.widget_info(|| WidgetInfo::slider(true, v as f64, name));
-    let two = crate::screen::swipe::drag(ui, &resp);
+    let two = crate::screen::swipe::drag(ui, &resp, false);
     let (cw, ch) = (60.0f32.min(r.width()), 38.0f32.min(r.height() * 0.4));
     let travel = (r.height() - ch).max(1.0);
     let x = r.center().x;
@@ -413,10 +413,10 @@ pub fn fader_as(ui: &mut Ui, r: Rect, id: Id, v: f32, mark: Color32, name: &str,
     if resp.double_clicked() && !steady(ui) {
         return Some(rest);
     }
-    let by = if resp.dragged() { resp.drag_delta().y } else { two.unwrap_or(0.0) };
+    let by = if resp.dragged() { -resp.drag_delta().y } else { two.unwrap_or(0.0) };
     if by != 0.0 {
         let fine = if ui.input(|i| i.modifiers.shift) { 0.2 } else { 1.0 };
-        return Some((v - by * fine / travel).clamp(0.0, 1.0));
+        return Some((v + by * fine / travel).clamp(0.0, 1.0));
     }
     None
 }

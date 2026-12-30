@@ -243,7 +243,7 @@ impl eframe::App for Root {
         if let Some(s) = &mut self.shot {
             ctx.request_repaint();
             s.frames += 1;
-            let calm = s.still || (app.busy.is_empty() && app.due().is_none());
+            let calm = s.still || (app.busy.is_empty() && (app.due().is_none() || app.cleared.is_some()));
             let late = s.start.elapsed() > Duration::from_secs(20);
             // one after the other, since a later one may need what an earlier one opened
             if calm && !app.set.songs.is_empty() && (s.opened.is_none() || !s.views.is_empty()) {

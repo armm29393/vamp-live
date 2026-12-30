@@ -152,7 +152,7 @@ impl App {
         if cap(ui, play, Id::new("key play"), &l, On::Pic(i, size), ink, state, some).clicked() {
             self.act(Action::PlayPause);
         }
-        if let Some(d) = due {
+        if let Some(d) = due.filter(|_| self.cleared.is_none()) {
             let bar = Rect::from_min_max(pos2(play.left() + 10.0, play.bottom() - 9.0), pos2(play.right() - 10.0, play.bottom() - 6.0));
             ui.painter().rect_filled(bar, 1.0, c(0x12));
             ui.painter().rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * d.part, 3.0)), 1.0, less());
@@ -332,7 +332,7 @@ impl App {
             small(self.t("มีไฟล์ที่เปิดไม่ได้", "Some files won't open"), deep(RED));
             e.clone().on_hover_text(self.tell(b.clone()));
         } else if have < of {
-            small(self.t("กำลังเตรียมเสียง…", "Getting ready…"), less());
+            small(self.wait_text(), less());
             p.rect_filled(Rect::from_min_size(pos2(r.left(), r.bottom() - 2.0), vec2(r.width() * have as f32 / of as f32, 2.0)), 0.0, less());
         } else {
             for (t, d) in [(key_name(s.key, s.minor).to_string(), 0.0), (format!("{:.0}", s.bpm), 32.0), (clock(s.map_len() * s.ratio()), 66.0)] {

@@ -30,14 +30,23 @@ impl App {
     }
     pub fn due_text(&self, d: Due) -> String {
         match d.songs {
+            n if self.cleared.is_some() => self.tell(msg!("ล้างแคชไปแล้ว กดเล่นเพื่อเตรียมเสียงใหม่ {n} เพลง", "The cache was cleared. Press play to get {n} song ready again" | "The cache was cleared. Press play to get {n} songs ready again"; n)),
             0 => self.t("กำลังเตรียมเสียงไกด์และแพด รอสักครู่จึงจะเล่นได้", "The guide and the pads are still getting ready. Playing has to wait for them").into(),
             n => self.tell(msg!("ยังเตรียมเสียงไม่เสร็จ เหลืออีก {n} เพลง ต้องรอให้ครบก่อนจึงจะเล่นได้", "Still getting ready: {n} song to go. Playing has to wait for it" | "Still getting ready: {n} songs to go. Playing has to wait for all of them"; n)),
         }
     }
+    /// What a song that isn't ready says of itself.
+    pub fn wait_text(&self) -> &'static str {
+        if self.cleared.is_some() { self.t("ยังไม่ได้เตรียมเสียง", "Not ready yet") } else { self.t("กำลังเตรียมเสียง…", "Getting ready…") }
+    }
     /// Says why nothing can start yet. Every way to start a song by hand asks this first.
     pub(super) fn hold(&mut self) -> bool {
         let Some(d) = self.due() else { return false };
-        let m = self.due_text(d);
+        let m = match self.cleared.take() {
+            // now they are needed
+            Some(_) => self.tell(msg!("ล้างแคชไปแล้ว กำลังเตรียมเสียงใหม่ {n} เพลง ครบแล้วกดเล่นอีกที", "The cache was cleared, so {n} song is getting ready again. Then press play once more" | "The cache was cleared, so {n} songs are getting ready again. Then press play once more"; n = d.songs)),
+            None => self.due_text(d),
+        };
         self.say(m);
         true
     }
@@ -120,6 +129,59 @@ mod tests {
     fn again(d: &Done) -> Done {
         let Done::Pcm(w, Ok(p)) = d else { unreachable!() };
         Done::Pcm(w.clone(), Ok(p.clone()))
+    }
+    /// Nothing is made again at once, or clearing would free no room. Each of these is for playing, and needs them.
+    #[test]
+    fn cleared_songs_rest_until_somebody_gets_ready_to_play() {
+        let mut a = ready();
+        let ways: [(&str, fn(&mut App)); 7] = [
+            ("play", |a| a.act(Action::PlayPause)),
+            ("the check before a show", |a| a.check_win = true),
+            ("the stage", |a| a.go_on_stage()),
+            ("the tour", |a| a.start_tour()),
+            ("another tempo", |a| a.set.songs[1].bpm += 3.0),
+            ("another setlist", |a| a.open_list(Setlist { id: new_id(), ..a.set.clone() })),
+            ("the key in the settings", |a| a.cleared = None),
+        ];
+        for (what, need) in ways {
+            let waves: Vec<_> = (0..3).map(|i| a.wave(i).0).collect();
+            a.confirmed(Confirm::ClearCache);
+            a_while(&mut a);
+            assert!(a.cleared.is_some() && a.pcms.is_empty() && a.loading.is_empty(), "they rest");
+            assert_eq!(a.due().unwrap().songs, a.set.songs.len(), "none of them can play");
+            assert!((0..3).all(|i| a.wave(i).0 == waves[i] && !waves[i].is_empty()), "their pictures stay");
+            // so do a volume, and a song that goes
+            a.set.songs[0].tracks[0].vol = 0.5;
+            let s = a.set.songs.pop().unwrap();
+            a_while(&mut a);
+            a.set.songs.push(s);
+            a_while(&mut a);
+            assert!(a.cleared.is_some() && a.loading.is_empty(), "{what}: not yet");
+            need(&mut a);
+            until(&mut a, what, |a| a.due().is_none() && a.pcms.len() > 3);
+            assert!(!a.playing() && a.cleared.is_none(), "{what}: nothing starts by itself");
+            (a.check_win, a.stage, a.tour) = (false, false, None);
+        }
+        a.act(Action::PlayPause);
+        until(&mut a, "plays", |a| a.playing());
+        // the question was open while a pedal started the song
+        a.toast = None;
+        a.confirmed(Confirm::ClearCache);
+        assert!(a.cleared.is_none() && !a.pcms.is_empty() && a.toast.is_some(), "never under a song that plays");
+    }
+    #[test]
+    fn a_copy_that_comes_after_the_clearing_is_not_kept() {
+        let mut a = ready();
+        let late = unready(&mut a, 1);
+        a.confirmed(Confirm::ClearCache);
+        a.done(late);
+        a_while(&mut a);
+        assert!(a.pcms.is_empty() && a.loading.is_empty() && a.cleared.is_some());
+        // without songs there is nothing to wait for
+        let mut a = ready();
+        a.set.songs.clear();
+        a.confirmed(Confirm::ClearCache);
+        assert!(a.cleared.is_none());
     }
     #[test]
     fn tapping_the_tempo_starts_nothing_either() {

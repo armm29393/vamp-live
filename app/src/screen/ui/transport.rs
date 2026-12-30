@@ -93,7 +93,7 @@ impl App {
         if key(ui, r, i, &l, c, on.then_some(if again == Some(Action::PlayPause) { ORANGE } else { GREEN }), some).clicked() {
             self.act(Action::PlayPause);
         }
-        if let Some(d) = due {
+        if let Some(d) = due.filter(|_| self.cleared.is_none()) {
             let bar = Rect::from_min_max(pos2(r.left() + 12.0, r.bottom() - 9.0), pos2(r.right() - 12.0, r.bottom() - 6.0));
             p.rect_filled(bar, 1.5, shade(160));
             p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * d.part, 3.0)), 1.5, ink());

@@ -23,6 +23,7 @@ impl App {
             Done::Pcm(w, r) => {
                 self.loading.remove(&w);
                 match r {
+                    Ok(p) if self.cleared.is_some() => self.too_late(w, p),
                     Ok(p) => {
                         self.pcms.insert(w, p);
                     }

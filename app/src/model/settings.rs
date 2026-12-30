@@ -72,6 +72,9 @@ mod before {
     pub fn greeted() -> bool {
         true
     }
+    pub fn swipe() -> bool {
+        false
+    }
 }
 
 /// The metronome as it was last set. Its numbers mean the same as a song's: the tempo counts quarters in every meter.
@@ -242,7 +245,9 @@ pub struct Settings {
     pub wave_zoom: f32,
     pub vu_metronome: bool,
     pub fader80: bool,
-    /// two fingers on the trackpad move the fader under the pointer; the other way round, where macOS can't tell
+    /// two fingers on the trackpad move the fader under the pointer; the other way round, where macOS can't tell. Off in settings saved
+    /// before there was a choice
+    #[serde(default = "before::swipe")]
     pub swipe: bool,
     pub swipe_flip: bool,
     /// its place in `SWIPES`
@@ -314,7 +319,7 @@ impl Default for Settings {
             wave_zoom: 1.0,
             vu_metronome: true,
             fader80: false,
-            swipe: false,
+            swipe: true,
             swipe_flip: false,
             swipe_speed: 2,
             song_buses: false,

@@ -175,7 +175,7 @@ pub enum Way {
 pub fn slide(ui: &mut Ui, r: Rect, id: Id, v: f32, name: &str, way: Way, swipe: bool) -> (Response, Option<f32>) {
     let e = ui.interact(r, id, Sense::click_and_drag());
     e.widget_info(|| WidgetInfo::slider(true, v as f64, name));
-    let two = if swipe { crate::screen::swipe::drag(ui, &e) } else { None };
+    let two = if swipe { crate::screen::swipe::drag(ui, &e, way != Way::Up) } else { None };
     if e.hovered() || e.dragged() {
         ui.ctx().set_cursor_icon(if way == Way::Up { CursorIcon::ResizeVertical } else { CursorIcon::ResizeHorizontal });
     }
@@ -198,7 +198,8 @@ pub fn slide(ui: &mut Ui, r: Rect, id: Id, v: f32, name: &str, way: Way, swipe: 
     let by = match (e.dragged(), way) {
         (true, Way::Up) => -e.drag_delta().y / r.height().max(1.0),
         (true, _) => e.drag_delta().x / r.width().max(1.0),
-        _ => -two.unwrap_or(0.0) / if way == Way::Up { r.height().max(1.0) } else { 220.0 },
+        // a row may be as wide as the screen: there it takes the same reach of the hand whatever its width
+        _ => two.unwrap_or(0.0) / if way == Way::Up { r.height().max(1.0) } else { 220.0 },
     };
     let fine = if ui.input(|i| i.modifiers.shift) { 0.2 } else { 1.0 };
     let to = (by != 0.0).then(|| (v + by * fine).clamp(0.0, 1.0));

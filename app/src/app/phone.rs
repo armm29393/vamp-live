@@ -207,6 +207,8 @@ impl App {
             "going": self.going_to().map(|g| 1 + g.1.rush as u8),
             // songs that are still being prepared, 0 for the guide and the pads. Nothing can start before
             "wait": self.due().map(|d| d.songs),
+            // they aren't being made yet: that begins with a press on play
+            "idle": self.cleared.is_some(),
             "now": {"n": h.now, "c": color(h.kind)}, "then": {"n": then, "c": color(h.next_kind), "again": h.again}, "bars": h.bars, "left": h.bars.map(|n| self.tell(msg!("ห้องที่เหลือ", "bar left" | "bars left"; n = n as usize))), "part": round(h.part),
             "away": self.adrift(), "warn": self.adrift().or(self.again_text().map(String::from)),
             "sure": self.asked_again().filter(|a| *a != Action::Metronome).map(|a| if a == Action::Rtz { "rtz" } else { "play" }),

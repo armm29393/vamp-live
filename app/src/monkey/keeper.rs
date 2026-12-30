@@ -152,6 +152,20 @@ fn everything_a_pedal_does_is_taken_back() {
     assert_eq!((b.cur, a.cur, a.set.songs[a.cur].id), (1, 1, l[1]));
     healthy(&a);
 }
+/// Songs whose copies were cleared rest behind a window that hangs too, until a pedal wants to play.
+#[test]
+fn cleared_songs_rest_while_the_window_hangs() {
+    let mut a = ready();
+    a.confirmed(crate::app::Confirm::ClearCache);
+    a.tick();
+    a.meanwhile(|b| (0..10).for_each(|_| { b.tick(); std::thread::sleep(Duration::from_millis(5)) }));
+    a.tick();
+    assert!(a.cleared.is_some() && a.pcms.is_empty());
+    a.meanwhile(|b| b.act(Action::PlayPause));
+    assert!(a.cleared.is_none() && !a.playing());
+    wait("made again", 20, || { a.tick(); a.due().is_none() });
+    healthy(&a);
+}
 /// One picture of the app as its window draws it, with a mistake at the text with this number.
 fn picture(h: &mut Hand, a: &mut App, events: Vec<egui::Event>, wrong: u32) -> usize {
     h.time += 0.05;

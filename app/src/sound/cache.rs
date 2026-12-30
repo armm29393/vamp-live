@@ -100,6 +100,24 @@ pub fn sweep(dir: &Path, needed: &HashSet<PathBuf>, rest: Duration) -> u64 {
     spare(dir, needed, rest).into_iter().filter(|(p, _)| std::fs::remove_file(p).is_ok()).map(|f| f.1).sum()
 }
 
+/// Deletes every copy, the needed ones as well. Windows keeps a file somebody still plays from, and it takes the player a moment to
+/// let go of all of them.
+pub fn empty(dir: &Path) -> u64 {
+    let (mut l, mut freed) = (spare(dir, &HashSet::new(), Duration::ZERO), 0);
+    for _ in 0..30 {
+        l.retain(|(p, n)| {
+            let gone = std::fs::remove_file(p).is_ok();
+            freed += if gone { *n } else { 0 };
+            !gone && p.exists()
+        });
+        if l.is_empty() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    freed
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,6 +216,20 @@ mod tests {
         assert_eq!(sweep(&c, &none, Duration::ZERO), 10);
         assert!(!new.exists() && half.exists());
         std::fs::remove_dir_all(d).unwrap();
+    }
+    #[test]
+    fn everything_goes_when_asked() {
+        let p = wav();
+        let s = song(&p);
+        let (d, c) = place(&[(&s, 48_000), (&s, 44_100)]);
+        std::fs::write(c.join("d.pcm"), [0; 10]).unwrap();
+        std::fs::write(c.join("notes.txt"), "mine").unwrap();
+        std::fs::write(c.join("e-1.tmp"), "half").unwrap();
+        assert_eq!(empty(&c), 210, "the needed ones and the newest too");
+        assert_eq!(std::fs::read_dir(&c).unwrap().count(), 2, "nothing that isn't a copy");
+        assert_eq!((empty(&c), empty(&d.join("none"))), (0, 0));
+        std::fs::remove_dir_all(d).unwrap();
+        std::fs::remove_file(p).unwrap();
     }
     #[test]
     fn says_what_it_can_not_tell() {

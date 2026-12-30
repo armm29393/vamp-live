@@ -147,7 +147,7 @@ impl App {
         } else if wait {
             (self.going_text().unwrap_or(self.t("กด ✓ เพื่อไปเพลงนี้", "Press ✓ to go")).to_string(), mix(accent(), strong(), 0.35))
         } else if have < of {
-            (self.t("กำลังเตรียมเสียง…", "Getting ready…").to_string(), dim())
+            (self.wait_text().to_string(), dim())
         } else {
             let a = if s.artist.is_empty() { String::new() } else { format!("  ·  {}", s.artist) };
             (format!("{:.0} BPM  ·  {}{a}", s.bpm, clock(s.map_len() * s.ratio())), dim())

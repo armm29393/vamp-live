@@ -223,6 +223,8 @@ pub struct App {
     pub pcms: HashMap<Want, Arc<Pcm>>,
     pub failed: HashMap<Want, Msg>,
     loading: HashSet<Want>,
+    /// what the songs were played from when the person cleared all of the cache. While this is here nothing is made again
+    pub cleared: Option<Arc<HashSet<Want>>>,
     pads: HashMap<(usize, u8, u32), Arc<PadLoop>>,
     pads_asked: HashSet<(usize, u8, u32)>,
     /// the ones that couldn't be made, which nobody waits for
@@ -472,6 +474,7 @@ impl App {
             pcms: HashMap::new(),
             failed: HashMap::new(),
             loading: HashSet::new(),
+            cleared: None,
             pads: HashMap::new(),
             pads_asked: HashSet::new(),
             pads_lost: HashSet::new(),
@@ -647,7 +650,7 @@ impl App {
                 self.tour_to(w[5..].parse::<usize>().unwrap_or(1).max(1) - 1);
             }
             // the skins
-            "classic" => (self.st.skin, self.mix) = (0, MixView::Tracks),
+            "desk" => (self.st.skin, self.mix) = (0, MixView::Tracks),
             "whole" => (self.st.skin, self.mix) = (1, MixView::Buses),
             "lights" => (self.st.skin, self.mix) = (2, MixView::Buses),
             "pad" => self.mix = MixView::Pad,
@@ -663,6 +666,8 @@ impl App {
                 }
                 self.act(Action::PlayPause);
             }
+            // all of the cache was cleared
+            "cleared" => self.clear_cache(),
             "check" => self.check_win = true,
             "bench" => self.bench.win = true,
             "benched" | "benched-look" | "benched-bad" => {
@@ -1537,7 +1542,7 @@ impl App {
         let have: Vec<_> = w.iter().filter_map(|w| self.pcms.get(w)).cloned().collect();
         let sig = have.iter().map(|p| Arc::as_ptr(p) as usize).fold(have.len(), |a, b| a.rotate_left(7) ^ b);
         if let Some((n, v)) = self.waves.get(&s.id) {
-            if *n == sig {
+            if *n == sig || self.cleared.is_some() {
                 return (v.clone(), PEAK);
             }
         }

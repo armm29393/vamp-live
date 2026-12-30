@@ -16,8 +16,8 @@ use paint::*;
 use sides::part_label;
 use setlist::trans_icon;
 
-/// By their place here; the first is the screen the app always had.
-pub const SKINS: [Words; 3] = [Words("แบบเดิม", "Classic"), Words("ทั้งเพลง", "Whole song"), Words("ไฟเวที", "Stage lights")];
+/// Saved by their place here, so add new ones at the end; the first is the screen the app always had.
+pub const SKINS: [Words; 3] = [Words("บอร์ดมิกซ์", "Mixing desk"), Words("ทั้งเพลง", "Whole song"), Words("ไฟเวที", "Stage lights")];
 /// Narrower than this, everything is a size smaller.
 const NARROW: f32 = 1200.0;
 
@@ -207,7 +207,7 @@ impl App {
             return (self.t("กำลังนับเข้า", "Counting in").into(), deep(LOOP));
         }
         if !h.on && self.due().is_some() {
-            return (self.t("กำลังเตรียมเสียง", "Getting ready").into(), deep(LOOP));
+            return (if self.cleared.is_some() { self.wait_text() } else { self.t("กำลังเตรียมเสียง", "Getting ready") }.into(), deep(LOOP));
         }
         match h.a.bars {
             None => (self.t("วนไม่จบ", "Until stopped").into(), deep(LOOP)),

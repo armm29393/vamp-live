@@ -64,6 +64,10 @@ fn a_skin_is_chosen_by_its_picture() {
     ready(&mut a);
     assert_eq!((a.st.skin, a.mix), (0, MixView::Tracks));
     a.preview("look");
+    h.see(&mut a);
+    let seen = h.frame(&mut a, vec![]);
+    let from = |name: &str| seen.iter().find(|t| t.0 == name).unwrap_or_else(|| panic!("{name}")).1.left();
+    assert!(from("Stage lights") < from("Whole song") && from("Whole song") < from("Mixing desk"), "the one a new computer begins with comes first");
     for k in [1, 2, 0] {
         h.press(&mut a, SKINS[k].1);
         h.see(&mut a);
@@ -456,6 +460,76 @@ fn a_click_that_came_with_the_song_goes_by_the_main_fader() {
             }
         });
     }
+}
+/// A fader that lies on its side goes with two fingers that go along it, and up is louder there as well. An upright one leaves sideways
+/// to the row of them, and rows that scroll are never moved instead.
+#[test]
+fn two_fingers_move_a_fader_that_lies_on_its_side() {
+    each(|h, a| {
+        assert!(a.st.swipe, "a new computer begins with it");
+        a.st.swipe_speed = SWIPES.len() - 1;
+        let swipe = |h: &mut Hand, a: &mut App, at: Pos2, by: Vec2| {
+            (0..3).for_each(|_| drop(h.frame(a, vec![egui::Event::PointerMoved(at)])));
+            for _ in 0..10 {
+                h.frame(a, vec![egui::Event::MouseWheel { unit: MouseWheelUnit::Point, delta: by / 10.0, modifiers: Modifiers::NONE }]);
+            }
+            // a pause ends the movement
+            (0..8).for_each(|_| drop(h.frame(a, vec![])));
+        };
+        a.mix = MixView::Tracks;
+        let (id, k) = song(a).tracks.iter().enumerate().find(|(_, t)| !t.for_band()).map(|(k, t)| (t.id, k)).unwrap();
+        a.set.songs[0].tracks[k].vol = 0.5;
+        h.see(a);
+        let fader = Id::new(("ch", Target::Track(id)));
+        let vol = |a: &App| song(a).tracks[k].vol;
+        let near = |a: &App, v: f32, what: &str| assert!((vol(a) - v).abs() < 0.01, "{what}: {} in skin {} at {:?}", vol(a), a.st.skin, h_size(a));
+        fn h_size(a: &App) -> usize {
+            a.set.songs[0].tracks.len()
+        }
+        let at = place(h, fader).unwrap().center();
+        swipe(h, a, at, vec2(44.0, 6.0));
+        near(a, 0.7, "to the right");
+        swipe(h, a, at, vec2(-88.0, 6.0));
+        near(a, 0.3, "to the left");
+        swipe(h, a, at, vec2(6.0, -44.0));
+        near(a, 0.5, "up");
+        swipe(h, a, at, vec2(0.0, 44.0));
+        near(a, 0.3, "down");
+        // the balance has the row while balances are shown
+        a.pans = true;
+        h.see(a);
+        let at = h.ctx.read_response(Id::new(("pan", fader))).unwrap().rect.center();
+        swipe(h, a, at, vec2(44.0, 0.0));
+        near(a, 0.3, "the balance");
+        assert_eq!(song(a).tracks[k].pan, 0.0);
+        a.pans = false;
+        // the groups stand upright in the last skin, and one of them may be out of sight to the right
+        a.mix = MixView::Buses;
+        h.see(a);
+        let b = song(a).tracks[k].bus;
+        let at = place(h, Id::new(("ch", Target::Bus(b)))).unwrap().center();
+        let was = a.bus_mix(b).vol;
+        swipe(h, a, at, vec2(-44.0, 0.0));
+        assert_eq!(a.bus_mix(b).vol < was, a.st.skin == 1, "sideways moves only what lies on its side");
+        swipe(h, a, at, vec2(0.0, 44.0));
+        assert!(a.bus_mix(b).vol < was - 0.05, "{} of {was}", a.bus_mix(b).vol);
+        // the volume of everything lies on its side in both
+        let was = a.master();
+        let at = place(h, Id::new("master")).unwrap().center();
+        swipe(h, a, at, vec2(-44.0, 0.0));
+        assert!((was - a.master() - 0.2).abs() < 0.01, "{} of {was}", a.master());
+        // more tracks than there is room for: the rows scroll, and no fader goes along
+        a.mix = MixView::Tracks;
+        let t = song(a).tracks[k].clone();
+        a.set.songs[0].tracks.extend((0..60).map(|i| Track { id: 9_000 + i, name: format!("More {i}"), ..t.clone() }));
+        h.see(a);
+        let was: Vec<f32> = song(a).tracks.iter().map(|t| t.vol).collect();
+        let at = place(h, fader).unwrap().center();
+        for by in [vec2(0.0, -90.0), vec2(90.0, 0.0), vec2(0.0, 90.0)] {
+            swipe(h, a, at, by);
+        }
+        assert_eq!(was, song(a).tracks.iter().map(|t| t.vol).collect::<Vec<_>>(), "looking further down changes no level");
+    });
 }
 /// The strip that a section is cut in goes with two fingers, as the waveform of the first skin does.
 #[test]

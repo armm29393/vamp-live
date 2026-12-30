@@ -130,7 +130,7 @@ fn click_and_pad_song_is_quick_to_make() {
         h.press(&mut a, " + ");
         assert_eq!((a.set.songs[2].bpm, a.set.songs[2].tempos[0].bpm), (122.0, 122.0));
         h.press(&mut a, "All options");
-        assert!(h.see(&mut a).iter().any(|x| x.0 == "+ Add stems…"));
+        assert!(h.see(&mut a).iter().any(|x| x.0 == "Key and tempo"));
         healthy(&a);
         // nothing at all can't be added
         a.song_win = None;

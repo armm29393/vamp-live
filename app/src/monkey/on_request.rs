@@ -499,3 +499,40 @@ fn going_over_by_ear() {
         }
     }
 }
+
+/// All of the cache goes and stays gone, with the setlist open: LIVESTEMS_DATA=<empty folder>, as it is the folder that is emptied.
+#[test]
+#[ignore]
+fn clearing_everything_gives_the_room_back() {
+    let dir = crate::sound::cache::dir();
+    let size = || std::fs::read_dir(&dir).into_iter().flatten().flatten().filter_map(|e| e.metadata().ok()).map(|m| m.len()).sum::<u64>();
+    assert_eq!(size(), 0, "a folder of its own");
+    let mut a = App::new(false, Some(Settings { device: Some("-".into()), ..Default::default() }));
+    let wait = |a: &mut App, ok: &dyn Fn(&App) -> bool, what: &str| {
+        let t = Instant::now();
+        while !ok(a) {
+            a.tick();
+            std::thread::sleep(Duration::from_millis(5));
+            assert!(t.elapsed().as_secs() < 40, "{what}");
+        }
+    };
+    let ready = |a: &App| a.set.songs.len() == 3 && a.busy.is_empty() && a.due().is_none();
+    a.make_demo();
+    wait(&mut a, &ready, "practice songs");
+    let full = size();
+    assert!(full > 1_000_000, "{full}");
+    a.confirmed(crate::app::Confirm::ClearCache);
+    wait(&mut a, &|_| size() == 0, "all of it goes");
+    let t = Instant::now();
+    while t.elapsed().as_secs() < 3 {
+        a.tick();
+        std::thread::sleep(Duration::from_millis(5));
+        assert_eq!(size(), 0, "and it doesn't come back by itself, {:?} later", t.elapsed());
+    }
+    // whoever wants to play gets everything again, and nothing starts before that
+    a.act(Action::PlayPause);
+    wait(&mut a, &ready, "made again");
+    assert!(!a.playing() && size() == full, "{} of {full}", size());
+    a.act(Action::PlayPause);
+    wait(&mut a, &|a| a.playing(), "plays");
+}

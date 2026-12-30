@@ -3,6 +3,10 @@
 #   ./dist.sh          both
 #   ./dist.sh mac      only macOS (Apple and Intel chips in one app)
 #   ./dist.sh windows  only Windows 10/11, 64 bit
+# With a certificate from Apple in the keychain ("Developer ID Application: …", for members of the Apple Developer Program) the
+# Mac app is signed with it and looked through by Apple, so nobody is warned when they open it. Apple wants a key for that, which
+# `xcrun notarytool store-credentials vamp-live` keeps. SIGN_AS names another certificate, or none if it is empty, and NOTARY
+# another key.
 # On a Windows computer `cargo build --release` makes the program as well. It is called livestems there and in target/,
 # as the app was at first; only here does it get the name people see.
 set -euo pipefail
@@ -21,7 +25,29 @@ nameless() {
     fi
 }
 
+# Apple's computers look for anything bad in the file, which takes minutes. What they found then goes into the file itself, for
+# those who open it without the Internet.
+looked_through() {
+    local id
+    xcrun notarytool submit "$1" --keychain-profile "$notary" --wait --output-format json > "$1.json"
+    id=$(plutil -extract id raw "$1.json")
+    if [ "$(plutil -extract status raw "$1.json")" != Accepted ]; then
+        xcrun notarytool log "$id" --keychain-profile "$notary" >&2
+        exit 1
+    fi
+    xcrun stapler staple -q "$1"
+    spctl --assess --type open --context context:primary-signature "$1"
+}
+
 mac() {
+    local signer notary="${NOTARY:-vamp-live}"
+    signer="${SIGN_AS-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)".*/\1/p' | head -1)}"
+    # said now, and not after everything is compiled
+    if [ -n "$signer" ] && ! xcrun notarytool history --keychain-profile "$notary" > /dev/null; then
+        echo "dist.sh: no key for Apple. Keep one with: xcrun notarytool store-credentials $notary" >&2
+        echo "Or make an app for this computer only: SIGN_AS= ./dist.sh mac" >&2
+        exit 1
+    fi
     export MACOSX_DEPLOYMENT_TARGET=11.0
     export CARGO_ENCODED_RUSTFLAGS="$hide"
     rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -53,8 +79,13 @@ mac() {
 <key>NSLocalNetworkUsageDescription</key><string>Lets a phone on the same network control the show, when you switch that on.</string>
 </dict></plist>
 END
-    # signed for this computer only: other Macs ask before the first start
-    codesign --force --sign - "$app"
+    if [ -n "$signer" ]; then
+        # Apple asks for the hardened runtime. The app needs no exception from it
+        codesign --force --timestamp --options runtime --sign "$signer" "$app"
+    else
+        # signed for this computer only: other Macs ask before the first start
+        codesign --force --sign - "$app"
+    fi
     codesign --verify --strict "$app"
     # a disk image to drag the app out of; assets/dmg/layout.sh made its picture and the places of the icons
     local disk="$work/disk" at="$work/at"
@@ -71,6 +102,10 @@ END
     hdiutil detach -quiet "$at"
     hdiutil convert -quiet "$work/rw.dmg" -format UDZO -imagekey zlib-level=9 -o "$work/VampLive.dmg"
     hdiutil verify -quiet "$work/VampLive.dmg"
+    if [ -n "$signer" ]; then
+        codesign --timestamp --sign "$signer" "$work/VampLive.dmg"
+        looked_through "$work/VampLive.dmg"
+    fi
     mv -f "$work/VampLive.dmg" dist/VampLive-macOS.dmg
     rm -rf "$work"
 }

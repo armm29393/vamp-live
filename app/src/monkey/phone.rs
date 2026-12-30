@@ -355,7 +355,7 @@ fn the_phone_follows_the_skin() {
     assert!(state(&mut a)["look"].is_null(), "the first one has a page of its own");
     let page = ask(&mut a, "GET /");
     // what the page sets by itself
-    let own = ["p", "l", "k", "c", "h", "f", "big", "mid", "strip", "then"];
+    let own = ["p", "l", "k", "c", "h", "f", "w", "t", "big", "mid", "strip", "then"];
     let asked: std::collections::BTreeSet<&str> = page.split("var(--").skip(1).map(|x| x.split([')', ',']).next().unwrap()).filter(|x| !own.contains(x)).collect();
     assert!(asked.len() > 20, "{asked:?}");
     let s = a.set.songs[0].clone();

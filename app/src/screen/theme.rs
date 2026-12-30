@@ -26,7 +26,7 @@ const fn rgb(c: u32) -> Color32 {
     Color32::from_rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)
 }
 /// Saved by index, so don't reorder. The first one changes nothing.
-pub const THEMES: [Theme; 12] = [
+pub const THEMES: [Theme; 14] = [
     Theme { name: Words("ถ่าน", "Charcoal"), black: 0.0, tint: [1.0; 3], accent: rgb(0x4a93f5), fill: rgb(0x2f6fc8), vu: rgb(0xa7dfd2) },
     Theme { name: Words("ดำสนิท", "Black"), black: 33.0, tint: [1.0; 3], accent: rgb(0x4a93f5), fill: rgb(0x2f6fc8), vu: rgb(0xa7dfd2) },
     Theme { name: Words("เที่ยงคืน", "Midnight"), black: 0.0, tint: [0.72, 0.86, 1.36], accent: rgb(0x7c8cff), fill: rgb(0x4b59cf), vu: rgb(0xa9c8ff) },
@@ -39,6 +39,8 @@ pub const THEMES: [Theme; 12] = [
     Theme { name: Words("ทราย", "Sand"), black: -1.0, tint: [1.018, 1.001, 0.952], accent: rgb(0x1f5191), fill: rgb(0x376da8), vu: rgb(0x5a3d14) },
     Theme { name: Words("เสจ", "Sage"), black: -1.0, tint: [0.984, 1.006, 0.972], accent: rgb(0x2a4c98), fill: rgb(0x3a69b8), vu: rgb(0x2a4f1e) },
     Theme { name: Words("กุหลาบ", "Rose"), black: -1.0, tint: [1.021, 0.994, 0.996], accent: rgb(0x96265c), fill: rgb(0xb53c75), vu: rgb(0x6b1f45) },
+    Theme { name: Words("ลาเวนเดอร์", "Lavender"), black: -1.0, tint: [1.003, 0.988, 1.024], accent: rgb(0x7d2a72), fill: rgb(0x94408a), vu: rgb(0x43306b) },
+    Theme { name: Words("ศิลาดล", "Celadon"), black: -1.0, tint: [0.962, 1.003, 1.0], accent: rgb(0x1d3f94), fill: rgb(0x2f56b0), vu: rgb(0x12504a) },
 ];
 
 impl Theme {

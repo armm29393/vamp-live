@@ -111,7 +111,8 @@ impl App {
     fn tab_look(&mut self, ui: &mut Ui) {
         heading(ui, self.t("สกิน", "Skin"));
         ui.horizontal(|ui| {
-            for (k, words) in SKINS.into_iter().enumerate() {
+            // the one a new computer begins with comes first, and the oldest last
+            for (k, words) in SKINS.into_iter().enumerate().rev() {
                 let (r, resp) = ui.allocate_exact_size(vec2(170.0, 128.0), Sense::click());
                 let (on, name) = (self.st.skin == k, self.st.lang.words(words));
                 resp.widget_info(|| WidgetInfo::selected(WidgetType::RadioButton, true, on, name));
@@ -290,7 +291,7 @@ impl App {
             self.t("โหมดประหยัดแบต (ภาพขยับช้าลง)", "Save power (slower picture)"),
         ];
         let two = [self.t("ลาก 2 นิ้วบนแทร็กแพดเพื่อเลื่อนเฟดเดอร์", "Drag two fingers on the trackpad to move a fader"), self.t("กลับทิศการลาก 2 นิ้ว", "Reverse the two-finger direction")];
-        let tip = self.t("ชี้ที่เฟดเดอร์แล้วลาก 2 นิ้วขึ้นหรือลง", "Point at a fader and drag two fingers up or down");
+        let tip = self.t("ชี้ที่เฟดเดอร์แล้วลาก 2 นิ้วไปตามแนวเฟดเดอร์", "Point at a fader and drag two fingers along it");
         ui.switch(&mut self.st.swipe, two[0]).on_hover_text(tip);
         if self.st.swipe {
             let how = self.t("ความไวของ 2 นิ้ว", "Two-finger speed");
@@ -558,12 +559,19 @@ impl App {
             if ui.add_enabled(free && k.spare > 0, Button::new(self.t("ล้างแคชที่ไม่ใช้แล้ว", "Clear unused cache"))).clicked() {
                 self.clear_spare();
             }
-            if ui.add_enabled(free, Button::new(RichText::new(self.t("ล้างแคชทั้งหมด…", "Clear all cache…")).color(dim())).frame(false)).clicked() {
+            if ui.add_enabled(free && k.used + k.spare > 0, Button::new(RichText::new(self.t("ล้างแคชทั้งหมด…", "Clear all cache…")).color(dim())).frame(false)).clicked() {
                 let m = self.t("ล้างแคชทั้งหมด? ทุกเพลงต้องเตรียมใหม่ก่อนจะเล่นได้ อย่าทำก่อนขึ้นเวที ไฟล์เพลงของคุณยังอยู่", "Clear all cache? Every song has to be prepared again before it can play, so don't do this before a show. Your own files stay");
                 self.confirm = Some((m.into(), Confirm::ClearCache));
             }
         });
-        note(ui, self.t("ไฟล์เพลงของคุณไม่ถูกลบ และแคชที่ไม่ได้ใช้เกิน 30 วัน แอปจะล้างให้เอง", "Your own files stay. Cache nobody needed for 30 days goes by itself"));
+        if self.cleared.is_some() {
+            note(ui, self.t("ล้างหมดแล้ว แอปจะเตรียมเสียงของเซ็ตนี้ใหม่ตอนที่กดเล่นหรือเปิดหน้าเช็กก่อนขึ้นเวที", "All of it is cleared. The songs of this setlist are prepared again once you press play or open the check before a show"));
+            if ui.button(self.t("เตรียมเสียงตอนนี้", "Prepare them now")).clicked() {
+                self.cleared = None;
+            }
+        } else {
+            note(ui, self.t("ไฟล์เพลงของคุณไม่ถูกลบ และแคชที่ไม่ได้ใช้เกิน 30 วัน แอปจะล้างให้เอง", "Your own files stay. Cache nobody needed for 30 days goes by itself"));
+        }
         heading(ui, self.t("คลังเพลง", "Library"));
         let l = self.t("เก็บสำเนา stem ที่นำเข้าไว้ในแอป", "Keep copies of imported stems in the app");
         ui.switch(&mut self.st.keep_copies, l);

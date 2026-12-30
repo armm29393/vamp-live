@@ -142,6 +142,7 @@ struct Last {
     touch: Sender<Vec<(Arc<Pcm>, i64, usize)>>,
     pool: Arc<rayon::ThreadPool>,
     ready: Arc<Ready>,
+    cleared: Option<Arc<HashSet<Want>>>,
 }
 impl Last {
     fn of(a: &App, was: Option<Last>) -> Last {
@@ -191,6 +192,7 @@ impl Last {
             touch: a.touch.clone(),
             pool: a.pool.clone(),
             ready,
+            cleared: a.cleared.clone(),
         }
     }
     /// It is quiet: nothing is saved and no window opens. Work that was going on is left to the app that began it.
@@ -220,6 +222,7 @@ impl Last {
         a.metro_all = self.metro_all;
         a.told = self.told.clone();
         a.busy = self.busy.clone();
+        a.cleared = self.cleared.clone();
         a.pcms = r.pcms.clone();
         a.failed = r.failed.clone();
         a.loading = r.loading.clone();
@@ -255,6 +258,7 @@ impl App {
         (self.pulse, self.known) = (b.pulse, b.known.clone());
         over(&mut self.home, &b.home, &was.home);
         over(&mut self.stray, &b.stray, &was.stray);
+        over(&mut self.cleared, &b.cleared, &was.cleared);
         self.pcms.extend(b.pcms.iter().filter(|p| p.0.rate == self.audio.rate).map(|(w, p)| (w.clone(), p.clone())));
         self.pads.extend(b.pads.iter().map(|(k, p)| (*k, p.clone())));
         // sent once more, as nobody can say which of the two was heard last

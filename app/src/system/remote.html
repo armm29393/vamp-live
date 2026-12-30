@@ -23,6 +23,8 @@ button:active{filter:brightness(1.35)}button:disabled{opacity:.38}
 button small{display:block;font-weight:400;font-size:12px;color:#a9adb2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.on{background:#20382b;border-color:#46c27a;color:#8fe0b1}button.hot{background:#4a3210;border-color:#ff9f2a;color:#ffc67a}
 .row{display:flex;gap:8px;flex:none}
+/* on its side a phone has two columns. Upright they aren't there, and everything stands in one, in this order */
+.col{display:contents}header{order:-2}.bar,#line,#now{order:-1}#small{order:1}#dock{order:2}
 header{display:flex;gap:10px;align-items:center;flex:none}header>div{flex:1;min-width:0}
 h1{font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sub{color:#a9adb2;font-size:13px}
 #role{flex:none;min-height:44px;padding:0 14px;font-size:14px;background:#26282a}
@@ -47,39 +49,41 @@ h1{font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 .small button{min-height:44px;font-size:14px}
 #dock{flex-wrap:wrap}#dock button{flex:1 1 28%}#dock #play{flex-basis:100%}
 #play{min-height:64px;font-size:20px;color:#8fe0b1;background:#1b2a21;border-color:#2f6b48}#play.stop{color:#fff;background:#26282a;border-color:#4a4d50}#play.sure{background:#ff9f2a;border-color:#ff9f2a;color:#1c1305}
-/* the mixer */
-.tabs button{min-height:44px;font-size:14px}.tabs button.on{background:#2b3440;border-color:#6fa8dc;color:#cfe4f8}
-#scope{flex:none;margin:0;font-size:13px;color:#a9adb2;line-height:1.35}#scope.look{color:#ffc67a}
-#faders{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.f{flex:none;display:grid;grid-template-columns:1fr auto 62px;grid-template-areas:"n v m" "s s m";column-gap:10px;align-items:center;background:#17181a;border:1px solid #2a2c2e;border-left:4px solid var(--k,#555);border-radius:8px;padding:5px 8px 5px 10px}
-.f .n{grid-area:n;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f .n em{font-style:normal;font-weight:400;font-size:12px;color:#ffc67a;margin-left:8px}
-.f .v{grid-area:v;font-size:14px;color:#c9cdd1;font-variant-numeric:tabular-nums}
-.f button{grid-area:m;align-self:stretch;min-height:50px;font-size:13px;padding:0}.f button.on{background:#e4574a;border-color:#e4574a;color:#fff}
+/* the mixer: its faders stand up beside each other, as on a mixer, and go on sideways */
+.tabs button{min-height:46px;font-size:14px;line-height:1.2}.tabs button.on{background:#2b3440;border-color:#6fa8dc;color:#cfe4f8}
+#scope{flex:none;margin:0;font-size:13px;color:#a9adb2;line-height:1.35}#scope.look{color:#ffc67a}#scope:empty{display:none}
+#faders{flex:1;min-height:0;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#faders::-webkit-scrollbar{display:none}#faders .none{flex:1}
+.f{flex:0 0 var(--w,64px);display:grid;grid-template:"m" auto "s" minmax(0,1fr) "v" auto "n" 32px/minmax(0,1fr);row-gap:5px;text-align:center;background:#17181a;background:color-mix(in srgb,var(--k,#555) 13%,#17181a);border-top:3px solid var(--k,#555);border-radius:8px;padding:5px 5px 4px}
+.f .n{grid-area:n;align-self:center;font-size:12.5px;font-weight:600;line-height:16px;max-height:32px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.f .n em{display:block;font-style:normal;font-weight:400;font-size:11px;color:#ffc67a}.f .n em:empty{display:none}
+.f .v{grid-area:v;font-size:14px;line-height:17px;color:#c9cdd1;font-variant-numeric:tabular-nums}.f.auto .v{color:#7fd6a2}
+.f button{grid-area:m;min-height:44px;font-size:13px;padding:0}.f button small{font-size:10.5px;color:#ff9d92}.f button.on{background:#e4574a;border-color:#e4574a;color:#fff}.f button.on small{color:#fff}
 .f.off .n,.f.off .v{color:#7d8186}
-.s{grid-area:s;position:relative;height:42px;touch-action:pan-y;outline:none}
-.s:before{content:"";position:absolute;left:0;right:0;top:18px;height:6px;border-radius:3px;background:#050506}
-.s u{position:absolute;left:0;top:19px;height:4px;width:calc(var(--l,0)*1%);max-width:100%;border-radius:2px;background:#7fd6a2;transition:width .15s linear}.s u.clip{background:#e4574a}
-.s s{position:absolute;top:4px;left:calc(var(--p,0)*(100% - 30px));width:30px;height:34px;border-radius:6px;background:#34373a;border:1px solid #5a5e62;box-shadow:0 2px 6px #0008}
-.s s:after{content:"";position:absolute;left:13px;top:5px;bottom:5px;width:2px;background:#fff}.f.off .s s:after{background:#777}.f.auto .s s:after{background:#46c27a}
+.s{grid-area:s;position:relative;min-height:0;touch-action:pan-x;outline:none}
+.s:before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 3px);width:6px;border-radius:3px;background:#050506}
+.s:after{content:"";position:absolute;inset:17px 0;--t:repeating-linear-gradient(#ffffff2e 0 1px,#0000 1px 12.4%);background:var(--t) 0 0/7px 100% no-repeat,var(--t) 100% 0/7px 100% no-repeat}
+.s u{position:absolute;left:calc(50% - 12px);bottom:0;width:4px;height:calc(var(--l,0)*1%);max-height:100%;border-radius:2px;background:#7fd6a2;transition:height .15s linear}.s u.clip{background:#e4574a}
+.s s{position:absolute;z-index:1;left:calc(50% - min(27px,48%));width:min(54px,96%);height:34px;bottom:calc(var(--p,0)*(100% - 34px));border-radius:6px;background:#34373a;border:1px solid #5a5e62;box-shadow:0 2px 6px #0008}
+.s s:after{content:"";position:absolute;left:5px;right:5px;top:15px;height:2px;background:#fff}.f.off .s s:after{background:#777}.f.auto .s s:after{background:#46c27a}
 .s.grab s{background:#50555a;border-color:#fff}.s:focus-visible s{border-color:#fff}
+/* a bus is plain with a blue line, as on the computer. The main fader has nothing to mute, and stays at the right edge while the others go by */
+.f.bus .s s:after{background:#56b4d8}.f.off.bus .s s:after{background:#777}
+.f.all{grid-template-areas:"s" "s" "v" "n";position:sticky;right:0;z-index:2;margin-left:auto;box-shadow:0 0 0 5px #1e2021,-12px 0 8px #0006}.f.all button{display:none}
 /* a small phone: one row less below, more room for the sections */
 @media (max-height:640px){#hint{display:none}#line{padding:4px 12px 8px}#line b{font-size:19px}#line .n b{font-size:24px}#dock{flex-wrap:nowrap}#dock button{flex:1 1 0;padding:0 3px;font-size:13.5px}#dock #play{flex:1.35 1 0;min-height:56px;font-size:16px}#dock small{font-size:11px}.small button{min-height:40px}}
-/* on its side: sections on the left, the rest on the right */
-@media (min-width:600px) and (max-height:559px){
- #faders{display:grid;grid-template-columns:1fr 1fr;align-content:start}
- #app.song{display:grid;grid-template-columns:1fr 310px;grid-template-rows:auto auto auto auto auto 1fr;gap:6px 10px}
- .song header,.song .bar{grid-column:1/-1}.song header{grid-row:1}.song #off{grid-row:2}.song #warn{grid-row:3}.song #secs{grid-area:4/1/7/2}.song #line{grid-area:4/2}.song .small{grid-area:5/2}.song #dock{grid-area:6/2;flex-wrap:wrap;align-content:start}
- .song #dock button{flex:1 1 28%}.song #dock #play{flex:1 1 100%}.song #line{grid-template-columns:1fr 1fr 52px}#role{min-height:38px}}
-/* a tablet: faders stand up, as on a mixer */
+/* on its side. The songs: what plays and the sections on the left, the keys on the right. The mixer: its faders on the right in all
+   the height there is, everything else beside them */
+@media (min-width:540px) and (max-height:559px){
+ #app{flex-direction:row;gap:12px}.col{display:flex;flex-direction:column;gap:6px;min-width:0}.col>*,.col>#line,.col>#now{order:0}
+ #main{flex:1}#side{flex:none;width:270px}.song #side{order:1}.mix #side{width:126px}
+ #role{min-height:42px}#small{flex:0 1 52px}.small button{padding:0 2px;font-size:13px}#dock{flex:1;display:grid;grid-template:minmax(50px,2fr) minmax(56px,3fr)/1fr 1fr 1fr}#dock button{font-size:13.5px}#dock #play{grid-column:1/-1;font-size:20px}
+ .song #line{grid-template-columns:1fr 1fr 60px}
+ .mix header{display:contents}.mix header>div{flex:none}.mix #sub{display:none}.mix h1{font-size:14px;font-weight:400;color:#a9adb2}
+ .mix #line{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:5px 9px 9px}.mix #line .n{grid-area:1/2}.mix #line .n i{display:none}.mix #line b{font-size:15px}.mix #line .n b{font-size:22px}
+ .mix .tabs{flex-direction:column;gap:4px;margin-top:auto}.mix .tabs button{flex:0 1 42px;min-height:34px}.mix #role{flex:none;order:1}
+ .f{row-gap:4px;padding-bottom:2px}.f button{min-height:38px}}
 @media (min-width:700px) and (min-height:560px){
  button{font-size:17px}#line b{font-size:34px}#line .n b{font-size:44px}#line{grid-template-columns:1fr 1fr 96px}.mix #line b{font-size:22px}#hint{font-size:14px}h1{font-size:22px}#sub{font-size:15px}
- .old #faders{flex-direction:row;overflow-x:auto;overflow-y:hidden}
- .old .f{flex:1 0 92px;max-width:150px;grid-template-columns:1fr;grid-template-rows:auto 1fr auto auto;grid-template-areas:"m" "s" "v" "n";justify-items:center;border-left:1px solid #2a2c2e;border-top:4px solid var(--k,#555);padding:8px 6px;row-gap:8px}
- .old .f .n{max-width:100%;text-align:center}.old .f .n em{display:block;margin:2px 0 0;height:17px;overflow:hidden;text-overflow:ellipsis}
- .old .f button{width:100%;min-height:46px}
- .old .s{width:60px;height:auto;align-self:stretch;touch-action:pan-x}.old .s:before{left:27px;right:auto;top:0;bottom:0;width:6px;height:auto}
- .old .s u{left:28px;top:auto;bottom:0;width:4px;height:calc(var(--l,0)*1%);max-height:100%;transition:height .15s linear}
- .old .s s{left:6px;top:auto;bottom:calc(var(--p,0)*(100% - 34px));width:48px;height:34px}.old .s s:after{left:6px;right:6px;top:15px;bottom:auto;width:auto;height:2px}}
+ #faders{gap:8px}.f{padding:8px 6px 6px}.f .n{font-size:14px}.f button{min-height:48px;font-size:15px}}
 /* what lies on top */
 .over{position:fixed;inset:0;background:#1e2021;z-index:6;overflow-y:auto;text-align:center;padding:calc(7vh + env(safe-area-inset-top)) 20px 24px}
 .over h1{font-size:22px;white-space:normal}.over p{color:#a9adb2;line-height:1.5}
@@ -113,46 +117,52 @@ h1{font-size:18px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 .skin #secs{gap:6px;padding:0}
 .skin #secs button{opacity:1;box-shadow:none}.skin #secs button.now{outline:none;font-weight:600}
 .skin #secs button.soon,.skin #secs button.wait{outline:none;animation:none;box-shadow:inset 0 0 0 2px var(--hi);font-weight:600}
-/* in the mixer a row is its own fader */
-.skin .tabs{order:3}.skin #scope{order:2;color:var(--dim)}.skin #scope.look{color:var(--loop)}.skin #faders{order:1}
+/* in the mixer a column is its own fader, as it is on the computer */
+.skin .tabs{order:5}.skin #scope{order:4;color:var(--dim)}.skin #scope.look{color:var(--loop)}.skin #faders{order:3}
 .skin .tabs button{background:none;box-shadow:none;color:var(--dim)}.skin .tabs button.on{background:var(--up);color:var(--ink)}
-.skin .f{grid-template-columns:minmax(0,1fr) 66px;grid-template-areas:"s m";column-gap:4px;height:56px;align-items:stretch;padding:0;border:0;border-radius:0;background:none}
-.skin .f .n,.skin .f .v{grid-area:s;align-self:center;z-index:1;pointer-events:none}.skin .f .n{padding:0 48px 0 14px;font-size:17px;font-weight:400}.skin .f .n em{color:var(--loop)}.skin .f .v{justify-self:end;padding-right:12px;color:var(--dim)}
-.skin .s{height:auto;background:var(--sunk);border-radius:2px;overflow:hidden}
-.skin .s:before{right:auto;top:0;height:100%;width:calc(var(--p,0)*100%);border-radius:0;background:var(--key)}
-.skin .s u{top:auto;bottom:0;height:3px;width:calc(var(--l,0)*var(--p,0)*1%);border-radius:0;background:var(--meter)}
-.skin .s s{top:0;bottom:0;left:calc(var(--p,0)*(100% - 3px));width:3px;height:auto;border:0;border-radius:0;background:var(--knob);box-shadow:none}.skin .s s:after{display:none}
+.skin #faders{gap:4px}.skin .f{grid-template:"s" minmax(0,1fr) "m" auto/minmax(0,1fr);row-gap:3px;padding:0;border:0;border-radius:0;background:none;text-align:left}
+.skin .f .n,.skin .f .v{grid-area:s;z-index:1;pointer-events:none}.skin .f .n{align-self:end;margin:0 4px 8px 9px;font-size:13.5px;font-weight:400}.skin .f .n em{color:var(--loop)}.skin .f .v{align-self:end;margin:0 4px 41px 9px;font-size:13px;color:var(--dim)}.skin .f.auto .v{color:var(--play)}
+.skin .s{background:var(--sunk);border-radius:2px;overflow:hidden}
+.skin .s:before{top:auto;left:0;right:0;width:auto;height:calc(var(--p,0)*100%);border-radius:0;background:var(--key)}.skin .s:after{display:none}
+.skin .s u{left:0;width:3px;height:calc(var(--l,0)*var(--p,0)*1%);border-radius:0;background:var(--meter)}
+.skin .s s{left:0;width:100%;height:3px;bottom:calc(var(--p,0)*(100% - 3px));border:0;border-radius:0;background:var(--knob);box-shadow:none}.skin .s s:after{display:none}
 .skin .s.grab s{background:var(--hi)}.skin .f.auto .s s{background:var(--play)}
 .skin .f.off .n,.skin .f.off .v{color:var(--low)}.skin .f.off .s:before{background:var(--still)}
-.skin .f button{min-height:0;background:var(--flat);color:var(--dim);font-size:14px;box-shadow:none}.skin .f button.on{background:var(--mute);color:var(--muteink)}
-.skin .f.all{grid-template-columns:1fr;grid-template-areas:"s"}.skin .f.all button{display:none}
+.skin .f button{background:var(--flat);color:var(--dim);font-size:14px;box-shadow:none}.skin .f button small{color:var(--loop)}.skin .f button.on,.skin .f button.on small{background:var(--mute);color:var(--muteink)}
+.skin .f.all{grid-template-areas:"s" "s";background:var(--bg);box-shadow:-4px 0 0 var(--bg),-6px 0 0 var(--line)}
 /* what lies on top */
 .skin .over{background:var(--bg)}.skin #tips b{color:var(--ink)}.skin .card{padding:18px}.skin .card small{color:var(--dim)}.skin .card.on small{color:var(--onink)}
 .skin #gate input{background:var(--sunk);color:var(--ink);border-color:var(--low)}
 .skin .sheet>div{background:var(--up);border-radius:6px 6px 0 0;padding:16px 12px calc(14px + env(safe-area-inset-bottom))}.skin #yes{background:var(--hi);color:var(--bg);font-weight:600}
 .skin #songs button{background:none;box-shadow:none;border-radius:0;border-top:1px solid var(--line);margin:0;color:var(--dim)}.skin #songs button.now{outline:none;font-weight:600;color:var(--hi)}.skin #songs button.q{outline:none;color:var(--loop)}
 @media (max-height:700px){.skin #now{--big:36px;--strip:46px;--then:18px}.lights #now{--big:64px;--strip:34px}.skin #play{min-height:56px;font-size:18px}.skin button{min-height:44px}}
-@media (min-width:600px) and (max-height:559px){
- .skin #app.song{column-gap:14px}.song #now{grid-area:4/2;--big:34px;--mid:17px;--strip:34px;--then:16px}.lights .song #now{--big:48px;--strip:26px}.skin #st{line-height:1.7}.skin #play{min-height:52px}}
+@media (min-width:540px) and (max-height:559px){
+ .skin #app{gap:16px}.skin .col>*{order:0}.skin .song #now{--big:36px;--mid:18px;--strip:34px;--then:16px}.lights .song #now{--big:58px;--strip:24px}.skin .bar:not([hidden])~#now #strip{display:none}.skin #st{line-height:1.6}.skin #play{font-size:20px}
+ .skin .mix #now{--big:21px;--mid:14px;--then:14px;display:flex;flex-direction:column;align-items:flex-start}.skin .mix #now>*{max-width:100%;line-height:1.45}.skin .mix #sr{text-align:left}.skin .mix #st{align-self:stretch}
+ .skin .mix h1{color:var(--dim)}.skin .mix #role{order:1}.skin .f button{min-height:40px}.skin .f .n{margin-bottom:6px}.skin .f .v{margin-bottom:39px}}
 @media (min-width:700px) and (min-height:560px){
  .skin #now{--big:76px;--mid:32px;--strip:110px;--then:30px}.lights #now{--big:150px;--strip:76px}.skin #st i,.skin #st em{font-size:18px}
  .skin .mix #now{--big:30px;--mid:20px;--then:20px}
- .skin #faders{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-content:start}.skin #role{font-size:17px}}
+ .skin #faders{gap:8px}.skin .f{padding:0}.skin .f .n{font-size:15px}.skin #role{font-size:17px}}
 </style>
 </head>
 <body class="old">
 <div id="app">
-<header><div><h1 id="title">–</h1><div id="sub"></div></div><button id="role"></button></header>
+<div class="col" id="side">
+<header id="head"><div><h1 id="title">–</h1><div id="sub"></div></div><button id="role"></button></header>
+<div class="row small" id="small" data-v="song"><button id="list"></button><button id="rtz"></button><button id="pad">Pad</button><button id="fade">Fade</button></div>
+<div class="row" id="dock" data-v="song"><button id="once"></button><button id="ever"></button><button id="next"></button><button id="play"></button></div>
+<div class="row tabs" data-v="mix"><button data-tab="tracks"></button><button data-tab="buses"></button><button data-tab="ear"></button></div>
+</div>
+<div class="col" id="main">
 <div class="bar" id="off" hidden>No connection, trying again… · ขาดการเชื่อมต่อ กำลังลองใหม่…</div><div class="bar" id="warn" role="alert" hidden></div>
 <div id="line"><div><i id="nl"></i><b id="nn"></b></div><div><i id="tl"></i><b id="tn"></b></div><div class="n"><b id="bn"></b><i id="bl"></i></div><div id="part"></div></div>
 <div id="now"><b id="sn"></b><span id="sr"></span><canvas id="strip"></canvas><div id="st"><i id="sl"></i><b id="sx"></b><em id="sw"></em></div></div>
 <div id="secs" data-v="song"></div>
 <p id="hint" data-v="song"></p>
-<div class="row small" data-v="song"><button id="list"></button><button id="rtz"></button><button id="pad">Pad</button><button id="fade">Fade</button></div>
-<div class="row" id="dock" data-v="song"><button id="once"></button><button id="ever"></button><button id="next"></button><button id="play"></button></div>
-<div class="row tabs" data-v="mix"><button data-tab="tracks"></button><button data-tab="buses"></button><button data-tab="ear"></button></div>
 <p id="scope" data-v="mix"></p>
 <div id="faders" data-v="mix"></div>
+</div>
 </div>
 <div class="sheet" id="setlist" hidden><div id="songs"></div></div>
 <div class="sheet" id="ask" role="dialog" aria-modal="true" hidden><div><b id="to"></b><p id="note"></p><div class="row"><button id="no"></button><button id="yes"></button></div></div></div>
@@ -186,7 +196,11 @@ $('pin').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 // a scan while the page is open already
 onhashchange=()=>{const [,h,r]=link();if(r&&r!==role)view(r);if(h&&h!==pin){pin=h;poll()}};
 const keep=()=>{const h='#'+pin+(role?'-'+role:'');if(pin&&location.hash!==h)history.replaceState(null,'',h)};
-function view(r){role=r;if(r)localStorage.role=r;keep();$('pick').hidden=!!r||!S;$('app').className=r;all('[data-v]').forEach(e=>e.hidden=e.dataset.v!==r);
+// on its side the mixer needs all the height for its faders: what plays is told beside them, not above
+const flat=matchMedia('(min-width:540px) and (max-height:559px)'),tall=matchMedia('(min-width:700px) and (min-height:560px)');
+const place=()=>{const beside=flat.matches&&role==='mix';if(($('line').parentNode===$('side'))===beside)return;if(beside)$('head').after($('line'),$('now'));else $('warn').after($('line'),$('now'))};
+flat.onchange=()=>{place();if(S)show(S)};
+function view(r){role=r;place();if(r)localStorage.role=r;keep();$('pick').hidden=!!r||!S;$('app').className=r;all('[data-v]').forEach(e=>e.hidden=e.dataset.v!==r);
  $('setlist').hidden=true;want=null;$('ask').hidden=true;if(S)show(S)}
 $('role').onclick=()=>$('pick').hidden=!S;all('.card').forEach(b=>b.onclick=()=>view(b.dataset.role));
 // how to get rid of the browser's bars
@@ -201,7 +215,7 @@ let said='';function words(){const l=S.lang+have;if(said===l)return;said=l;docum
  put($('full'),T('เปิดเต็มจอ','Full screen'));put($('off'),T('ขาดการเชื่อมต่อ กำลังลองใหม่…','No connection, trying again…'));
  put($('hint'),T('แตะ = เปลี่ยนเมื่อจบห้อง · กดค้าง = รอจบท่อน','Tap: at the end of the bar · Hold: after this section'));
  put($('list'),T('เซ็ตลิสต์','Setlist'));put($('rtz'),T('ต้นเพลง','To start'));put($('no'),T('ยกเลิก','Cancel'));
- ['tracks','buses','ear'].forEach((k,i)=>put(all('.tabs button')[i],[T('แทร็ก','Tracks'),T('บัส','Buses'),T('คลิก/ไกด์','Click/Guide')][i]))}
+}
 view(role);
 
 // ---------- songs ----------
@@ -233,9 +247,9 @@ function cell(i){const b=document.createElement('button');let at=null,timer=0,he
  b.onpointermove=e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>12)stop()};b.onpointerup=b.onpointercancel=b.onpointerleave=stop;
  b.onclick=()=>{if(!held)section(i,'bar');held=false};b.oncontextmenu=e=>e.preventDefault();return b}
 // all of them at once where they fit: more columns, then lower keys, before anything has to be scrolled
-function fit(){const g=$('secs'),n=S?S.sections.length:0,W=g.clientWidth-4,H=g.clientHeight-4,gap=L?6:8;if(!n||!W)return;const big=W>=600,most=Math.max(3,Math.floor(W/(big&&H>400?130:80)));
+function fit(){const g=$('secs'),n=S?S.sections.length:0,W=g.clientWidth-4,H=g.clientHeight-4,gap=L?6:8;if(!n||!W)return;const big=W>=600,most=Math.max(3,Math.floor(W/(big&&H>400?130:flat.matches?72:80)));
  let c=Math.min(n<5?2:big?5:L&&n>15?4:3,most),h=0;for(;;c++){const r=Math.ceil(n/c);h=(H-(r-1)*gap)/r;if(h>=(big&&H>400?72:46)||c>=most)break}
- g.style.setProperty('--c',c);g.style.setProperty('--h',Math.max(h<38?46:38,Math.min(L?(big?110:66):big?170:140,Math.floor(h)))+'px');g.style.setProperty('--f',big&&H>400?'20px':W/c<92?'12.5px':W/c<105?'13.5px':'16px')}
+ g.style.setProperty('--c',c);g.style.setProperty('--h',Math.max(h<38?46:38,Math.min(flat.matches?140:L?(big?110:66):big?170:140,Math.floor(h)))+'px');g.style.setProperty('--f',big&&H>400?'20px':W/c<92?'12.5px':W/c<105?'13.5px':'16px')}
 new ResizeObserver(fit).observe($('secs'));
 let shown='',seen=-1;
 const after=s=>s.going===2?T('จบห้องนี้ไป','After this bar'):T('จบท่อนนี้ไป','After this section');
@@ -246,41 +260,44 @@ function songs(s){const g=$('secs'),k=s.songs[s.song]?s.songs[s.song].id+':'+s.s
   cls(b,on?(q.soon?'soon':'wait'):now?'now':'');two(b,x.n,k?'':on?(q.soon?T('จบห้องนี้','this bar'):T('จบท่อน','after this')):now&&s.loop?(s.loop===2?T('วนไม่จบ','looping'):T('วนอีกรอบ','once more')):'')});
  if(seen!==s.elem&&g.children[s.elem]){seen=s.elem;g.children[s.elem].scrollIntoView({block:'nearest'})}
  // nothing starts while any song is still being prepared
- const stop=s.playing,hold=!stop&&s.wait!==null,sure=!hold&&s.sure==='play';$('play').disabled=hold;cls($('play'),sure?'sure':stop?'stop':'');put($('play'),hold?(s.wait?T('กำลังเตรียมอีก {n} เพลง','Getting {n} ready…',{n:s.wait}):T('กำลังเตรียมเสียง…','Getting ready…')):sure?(stop?T('กดอีกครั้งเพื่อหยุด','Press again to stop'):T('กดอีกครั้งเพื่อเล่น','Press again to play')):stop?'⏸︎  '+T('หยุด','Stop'):'▶︎  '+T('เล่น','Play'));
+ const stop=s.playing,late=!stop&&s.wait!==null,hold=late&&!s.idle,sure=!late&&s.sure==='play';$('play').disabled=hold;cls($('play'),sure?'sure':stop?'stop':'');put($('play'),late&&s.idle?T('เตรียมเสียง','Get ready'):hold?(s.wait?T('กำลังเตรียมอีก {n} เพลง','Getting {n} ready…',{n:s.wait}):T('กำลังเตรียมเสียง…','Getting ready…')):sure?(stop?T('กดอีกครั้งเพื่อหยุด','Press again to stop'):T('กดอีกครั้งเพื่อเล่น','Press again to play')):stop?'⏸︎  '+T('หยุด','Stop'):'▶︎  '+T('เล่น','Play'));
  cls($('fade'),s.fading?'hot':'');cls($('pad'),s.pad?'on':'');$('rtz').disabled=s.playing;
  cls($('once'),s.loop===1?'hot':'');put($('once'),s.loop===1?T('เลิกวน','Stop loop'):T('วนอีกรอบ','Loop once'));$('once').disabled=$('ever').disabled=s.endless;const ev=s.loop===2&&!s.endless;cls($('ever'),ev?'hot':'');put($('ever'),ev?T('เลิกวน','Stop loop'):T('วนไม่จบ','Loop ∞'));
  const n=s.songs[s.going?s.pend:s.song+1];$('next').disabled=!n;cls($('next'),s.going?'on':'');two($('next'),s.going?T('กำลังจะไป','Coming'):T('เพลงถัดไป','Next song'),n?n.n:'');
  const l=$('songs');while(l.children.length>s.songs.length)l.lastChild.remove();
- s.songs.forEach((x,i)=>{let b=l.children[i];if(!b){b=document.createElement('button');b.onclick=()=>jump(i);l.append(b)}cls(b,i===s.song?'now':i===s.pend?'q':'');two(b,(i+1)+'. '+x.n,x.r?'':T('กำลังเตรียม…','getting ready…'))})}
+ s.songs.forEach((x,i)=>{let b=l.children[i];if(!b){b=document.createElement('button');b.onclick=()=>jump(i);l.append(b)}cls(b,i===s.song?'now':i===s.pend?'q':'');two(b,(i+1)+'. '+x.n,x.r?'':s.idle?T('ยังไม่พร้อม','not ready'):T('กำลังเตรียม…','getting ready…'))})}
 
 // ---------- mixer ----------
 // a fader moves by as much as the finger does, from where it is: touching it changes nothing
-const tall=matchMedia('(min-width:700px) and (min-height:560px)'),clamp=v=>Math.min(1,Math.max(0,v));
+const clamp=v=>Math.min(1,Math.max(0,v));
 function strip(m){const d=document.createElement('div'),n=document.createElement('div'),v=document.createElement('div'),s=document.createElement('div'),u=document.createElement('u'),k=document.createElement('s'),b=document.createElement('button'),e=document.createElement('em'),w=document.createElement('span');
  n.className='n';v.className='v';s.className='s';n.append(w,e);s.append(u,k);d.append(n,v,s,b);
- s.tabIndex=0;s.setAttribute('role','slider');s.setAttribute('aria-valuemin',0);s.setAttribute('aria-valuemax',100);
+ s.tabIndex=0;s.setAttribute('role','slider');s.setAttribute('aria-orientation','vertical');s.setAttribute('aria-valuemin',0);s.setAttribute('aria-valuemax',100);
  const me={d,v:m.v,till:0,mtill:0};let g=null;
  const draw=()=>{const p=Math.round(me.v*100);s.style.setProperty('--p',me.v);put(v,String(p));s.setAttribute('aria-valuenow',p)};
  const move=x=>{const z=clamp(x);if(z===me.v)return;me.v=z;me.till=Date.now()+900;draw();level(me.key,z.toFixed(3))};
- s.onpointerdown=e=>{if(e.button||g)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,on:false};s.setPointerCapture(e.pointerId)};
- s.onpointermove=e=>{if(!g||e.pointerId!==g.id)return;const up=tall.matches&&!L,by=up?g.y-e.clientY:e.clientX-g.x;if(!g.on&&Math.abs(by)<6)return;const first=!g.on;g.on=true;g.x=e.clientX;g.y=e.clientY;s.classList.add('grab');
-  if(!first)move(me.v+by/Math.max(80,up?s.clientHeight-34:s.clientWidth-(L?3:30)))};
+ s.onpointerdown=e=>{if(e.button||g)return;g={id:e.pointerId,y:e.clientY,on:false};s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(!g||e.pointerId!==g.id)return;const by=g.y-e.clientY;if(!g.on&&Math.abs(by)<6)return;const first=!g.on;g.on=true;g.y=e.clientY;s.classList.add('grab');
+  if(!first)move(me.v+by/Math.max(80,s.clientHeight-(L?3:34)))};
  s.onpointerup=s.onpointercancel=e=>{if(g&&e.pointerId===g.id){g=null;s.classList.remove('grab')}};
  s.onkeydown=e=>{const by={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(by){e.preventDefault();move(me.v+by*.02)}};
  b.onclick=()=>{me.m=!me.m;me.mtill=Date.now()+900;d.classList.toggle('off',me.m);cls(b,me.m?'on':'');level(me.mkey,me.m?1:0)};
- me.show=m=>{const t=Date.now();me.key=(m.t?'tvol:':'vol:')+m.i;me.mkey=(m.t?'tmute:':'mute:')+m.i;put(w,m.n);put(e,m.note||'');s.setAttribute('aria-label',m.n);put(b,T('Mute','Mute'));b.setAttribute('aria-label',T('Mute','Mute')+' '+m.n);
+ me.show=m=>{const t=Date.now();me.key=(m.t?'tvol:':'vol:')+m.i;me.mkey=(m.t?'tmute:':'mute:')+m.i;put(w,m.n);put(e,m.note||'');s.setAttribute('aria-label',m.n);two(b,T('Mute','Mute'),m.off?T('บัสปิดอยู่','bus is off'):'');b.setAttribute('aria-label',T('Mute','Mute')+' '+m.n);
   if(!g&&t>me.till&&!out.has(me.key)&&me.v!==m.v)me.v=m.v;if(t>me.mtill&&!out.has(me.mkey))me.m=m.m;draw();
-  b.style.visibility=m.i===-1?'hidden':'';cls(b,me.m?'on':'');cls(d,'f'+(m.i===-1?' all':'')+(me.m||m.off?' off':'')+(m.a?' auto':''));if(m.c)d.style.setProperty('--k',m.c);u.style.setProperty('--l',m.l);cls(u,m.l>=100?'clip':'')};
+  cls(b,me.m?'on':'');cls(d,'f'+(m.t?'':' bus')+(m.i===-1?' all':'')+(me.m||m.off?' off':'')+(m.a?' auto':''));if(m.c)d.style.setProperty('--k',m.c);u.style.setProperty('--l',m.l);cls(u,m.l>=100?'clip':'')};
  return me}
+// all of them where they fit. Where they don't, half of one looks in from the side, so that nobody has to guess that there are more
+function widths(){const n=strips.length,W=$('faders').clientWidth,gap=parseFloat(getComputedStyle($('faders')).columnGap)||0,min=tall.matches?88:58;if(!n||!W)return;
+ let w=(W-gap*(n-1))/n;if(w<min){const at=k=>(W-gap*k)/(k+.5);let k=n;while(k>1&&at(k)<min)k--;w=at(k)}
+ $('faders').style.setProperty('--w',Math.min(tall.matches?150:n<4?190:104,w).toFixed(2)+'px')}
+new ResizeObserver(widths).observe($('faders'));
 let strips=[],keys='';all('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(S)mixer(S);$('faders').scrollTo(0,0)});
-function mixer(s){const ear=m=>m.i===0||m.i===1,note=m=>m.off?T('ปิดอยู่ที่บัส {name}','muted by bus {name}',{name:m.off}):m.a?T('เพลงขยับให้เอง','moved by the song'):'';
- const one=T('เฉพาะเพลงนี้','this song only'),every=T('ทุกเพลง','every song'),tr=s.tracks.map(m=>({...m,t:1,note:note(m)}));
- const bus=s.mix.map(m=>({...m,c:m.i===-1?'#f2f3f4':'#6fa8dc',note:note(m)||(m.i===-1&&s.own[0]!==s.own[1]?(s.own[1]?one:every):'')}));
- const l=tab==='tracks'?tr:tab==='buses'?bus.filter(m=>!ear(m)):bus.filter(ear).map(m=>({...m,note:m.note||(s.own[0]?one:every)}));
- all('.tabs button').forEach(b=>cls(b,b.dataset.tab===tab?'on':''));
- put($('scope'),s.solo?T('มี Solo เปิดอยู่ที่คอม แทร็กอื่นเลยเงียบ','A solo is on at the computer, so the others are silent'):tab==='tracks'?T('มีผลเฉพาะเพลงนี้','For this song only'):tab==='buses'?(s.own[0]?T('มีผลเฉพาะเพลงนี้','For this song only'):T('มีผลกับทุกเพลง','For every song')):T('เสียงในหูของวง บอกวงก่อนปรับ','What the band hears in its ears: tell them first'));
- cls($('scope'),s.solo||tab==='ear'?'look':'');
- const k=tab+(s.songs[s.song]||{}).id+l.map(m=>(m.t||'')+':'+m.i).join();if(k!==keys){keys=k;strips=l.map(strip);$('faders').replaceChildren(...strips.map(x=>x.d));if(!l.length){const p=document.createElement('p');p.className='none';p.textContent=T('เพลงนี้ไม่มีแทร็กเสียง','This song has no audio tracks');$('faders').append(p)}}
+function mixer(s){const ear=m=>m.i===0||m.i===1,whose=own=>own?T('เพลงนี้','this song'):T('ทุกเพลง','all songs');
+ // what is moved: the mix of this song, or that of all of them. The main fader is there for the music, and says so where it is for others
+ [T('แทร็ก','Tracks'),T('บัส','Buses'),T('คลิก/ไกด์','Click/Guide')].forEach((n,i)=>{const b=all('.tabs button')[i];two(b,n,whose(!i||s.own[0]));cls(b,b.dataset.tab===tab?'on':'')});
+ const l=tab==='ear'?s.mix.filter(ear):[...tab==='tracks'?s.tracks.map(m=>({...m,t:1})):s.mix.filter(m=>m.i>1),...s.tracks.length||tab==='buses'?s.mix.filter(m=>m.i===-1).map(m=>({...m,c:'#c9cdd1',note:s.own[1]===(tab==='tracks'||s.own[0])?'':whose(s.own[1])})):[]];
+ cls($('scope'),s.solo||tab==='ear'?'look':'');put($('scope'),s.solo?T('มี Solo เปิดอยู่ที่คอม แทร็กอื่นเลยเงียบ','A solo is on at the computer, so the others are silent'):tab==='ear'?T('เสียงในหูของวง บอกวงก่อนปรับ','What the band hears in its ears: tell them first'):l.some(m=>m.a)?T('เฟดเดอร์สีเขียว เพลงขยับให้เอง','Green faders are moved by the song'):'');
+ const k=tab+(s.songs[s.song]||{}).id+l.map(m=>(m.t||'')+':'+m.i).join();if(k!==keys){keys=k;strips=l.map(strip);$('faders').replaceChildren(...strips.map(x=>x.d));widths();if(!l.length){const p=document.createElement('p');p.className='none';p.textContent=T('เพลงนี้ไม่มีแทร็กเสียง','This song has no audio tracks');$('faders').append(p)}}
  l.forEach((m,i)=>strips[i].show(m))}
 
 // ---------- the newer skins ----------

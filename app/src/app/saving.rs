@@ -125,6 +125,7 @@ impl App {
         s.songs.iter_mut().for_each(Song::mend_bare);
         self.audio.send(Cmd::Stop);
         self.set = s;
+        self.cleared = None;
         self.saved = Setlist::default();
         self.last_seen = Arc::new(self.set.clone());
         self.undo.clear();
@@ -270,10 +271,10 @@ mod tests {
     #[test]
     fn an_update_leaves_the_screen_as_it_was() {
         let new = tidy(Settings::default());
-        assert_eq!((new.lang, new.skin, new.tone, new.greeted), (Lang::En, 2, Tone::Auto, false));
+        assert_eq!((new.lang, new.skin, new.tone, new.greeted, new.swipe), (Lang::En, 2, Tone::Auto, false, true));
         let mut v = serde_json::to_value(Settings::default()).unwrap();
         let o = v.as_object_mut().unwrap();
-        for k in ["lang", "skin", "tone", "theme", "theme_light", "greeted"] {
+        for k in ["lang", "skin", "tone", "theme", "theme_light", "greeted", "swipe"] {
             o.remove(k).unwrap();
         }
         let old = |l: &[(&str, serde_json::Value)]| {
@@ -282,7 +283,7 @@ mod tests {
             tidy(serde_json::from_value(v).unwrap())
         };
         let s = old(&[]);
-        assert_eq!((s.lang, s.skin, s.tone, s.theme, s.greeted), (Lang::Th, 0, Tone::Dark, 0, true), "from before there was anything to choose");
+        assert_eq!((s.lang, s.skin, s.tone, s.theme, s.greeted, s.swipe), (Lang::Th, 0, Tone::Dark, 0, true, false), "from before there was anything to choose");
         let s = old(&[("lang", "En".into()), ("skin", 1.into()), ("theme", 3.into())]);
         assert_eq!((s.lang, s.skin, s.tone, s.theme, s.greeted), (Lang::En, 1, Tone::Dark, 3, true));
         // the one theme there was may have been a light one

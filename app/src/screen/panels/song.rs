@@ -200,49 +200,14 @@ impl App {
                 self.send_song(self.set.songs[i].clone());
             }
         });
-        heading(ui, self.t("Stem", "Stem"));
-        ui.horizontal(|ui| {
-            if ui.add_enabled(!locked, Button::new(t!("+ เพิ่ม stem…", "+ Add stems…"))).clicked() {
-                self.ask(Pick::TracksFor(id));
-            }
-            note(ui, t!("หรือลากไฟล์มาวางตอนหน้าต่างนี้เปิดอยู่", "Or drop files while this window is open"));
-        });
-        let (mut del, mut up) = (None, None);
-        let bad: Vec<bool> = self.wants(&self.set.songs[i]).iter().map(|w| self.failed.contains_key(w)).collect();
-        Grid::new("tracks").num_columns(5).striped(true).show(ui, |ui| {
-            for k in 0..self.set.songs[i].tracks.len() {
-                let look = crate::library::kit::look_of(&self.set.songs[i].tracks[k], &self.st.types, self.st.lang);
-                let (q, _) = ui.allocate_exact_size(vec2(26.0, 30.0), Sense::hover());
-                crate::library::kit::badge(ui.painter(), q.center(), 12.0, &look);
-                self.track_type(ui, i, k, 136.0);
-                let t = &mut self.set.songs[i].tracks[k];
-                let r = typed(ui, &mut t.name, 170.0, "", 1);
-                if bad.get(k) == Some(&true) {
-                    ui.painter().rect_stroke(r.rect, 3.0, stroke(1.5, RED), StrokeKind::Outside);
-                }
-                r.on_hover_text(t.path.file_name().unwrap_or_default().to_string_lossy());
-                let tid = t.id;
-                if ui.add_enabled(!locked, Button::new(self.t("เปลี่ยนไฟล์…", "Replace…"))).clicked() {
-                    self.ask(Pick::Swap(id, tid));
-                }
-                ui.horizontal(|ui| {
-                    if ui.add_enabled(!locked && k > 0, Button::new("↑")).on_hover_text(self.t("เลื่อนขึ้น", "Move up")).clicked() {
-                        up = Some(k);
-                    }
-                    if ui.add_enabled(!locked, Button::new("×")).on_hover_text(self.t("เอา stem นี้ออก", "Remove this stem")).clicked() {
-                        del = Some(k);
-                    }
-                });
-                ui.end_row();
-            }
-        });
-        let s = &mut self.set.songs[i];
-        if let Some(k) = up {
-            s.tracks.swap(k, k - 1);
-        }
-        if let Some(k) = del {
-            let t = s.tracks.remove(k);
-            s.autos.iter_mut().for_each(|c| c.items.retain(|x| x.0 != Target::Track(t.id) && x.0 != Target::TrackMute(t.id)));
+        // the stems are at the very bottom, where nobody would see it
+        let bad = self.wants(&self.set.songs[i]).iter().filter(|w| self.failed.contains_key(w)).count();
+        let mut to_stems = false;
+        if bad > 0 {
+            ui.horizontal(|ui| {
+                ui.colored_label(deep(RED), self.tell(msg!("มี {n} ไฟล์ที่เปิดไม่ได้", "{n} file won't open" | "{n} files won't open"; n = bad)));
+                to_stems = ui.button(t!("ไปที่ stem", "Go to the stems")).clicked();
+            });
         }
         heading(ui, t!("คีย์และเทมโป", "Key and tempo"));
         self.tempo_key(ui, i, locked);
@@ -440,6 +405,8 @@ impl App {
         note(ui, t!("เก็บคีย์ เทมโป การเรียงท่อน คิว และมิกซ์ ไว้สลับใช้ได้หลายแบบ", "Keep several versions of key, tempo, map, cues and mix"));
         let l = [t!("บันทึกเป็นเวอร์ชันใหม่", "Save as new version"), t!("ใช้", "Use"), t!("บันทึกทับ", "Overwrite")];
         self.arrangements(ui, i, l, locked);
+        // last, as a song has many of them and they are hardly touched once it is in: key, tempo and click change from show to show
+        self.song_files(ui, i, locked, to_stems);
 
         ui.add_space(12.0);
         ui.horizontal(|ui| {
@@ -463,6 +430,58 @@ impl App {
                 self.confirm = Some((m.into(), Confirm::RemoveSong(id)));
             }
         });
+    }
+    /// The files a song is made of. `here` brings them into sight.
+    fn song_files(&mut self, ui: &mut Ui, i: usize, locked: bool, here: bool) {
+        let id = self.set.songs[i].id;
+        if here {
+            // the heading leaves some room above itself
+            ui.scroll_to_cursor(Some(Align::Min));
+        }
+        heading(ui, self.t("Stem", "Stem"));
+        ui.horizontal(|ui| {
+            if ui.add_enabled(!locked, Button::new(self.t("+ เพิ่ม stem…", "+ Add stems…"))).clicked() {
+                self.ask(Pick::TracksFor(id));
+            }
+            note(ui, self.t("หรือลากไฟล์มาวางตอนหน้าต่างนี้เปิดอยู่", "Or drop files while this window is open"));
+        });
+        let (mut del, mut up) = (None, None);
+        let bad: Vec<bool> = self.wants(&self.set.songs[i]).iter().map(|w| self.failed.contains_key(w)).collect();
+        Grid::new("tracks").num_columns(5).striped(true).show(ui, |ui| {
+            for k in 0..self.set.songs[i].tracks.len() {
+                let look = crate::library::kit::look_of(&self.set.songs[i].tracks[k], &self.st.types, self.st.lang);
+                let (q, _) = ui.allocate_exact_size(vec2(26.0, 30.0), Sense::hover());
+                crate::library::kit::badge(ui.painter(), q.center(), 12.0, &look);
+                self.track_type(ui, i, k, 136.0);
+                let t = &mut self.set.songs[i].tracks[k];
+                let r = typed(ui, &mut t.name, 170.0, "", 1);
+                if bad.get(k) == Some(&true) {
+                    ui.painter().rect_stroke(r.rect, 3.0, stroke(1.5, RED), StrokeKind::Outside);
+                }
+                r.on_hover_text(t.path.file_name().unwrap_or_default().to_string_lossy());
+                let tid = t.id;
+                if ui.add_enabled(!locked, Button::new(self.t("เปลี่ยนไฟล์…", "Replace…"))).clicked() {
+                    self.ask(Pick::Swap(id, tid));
+                }
+                ui.horizontal(|ui| {
+                    if ui.add_enabled(!locked && k > 0, Button::new("↑")).on_hover_text(self.t("เลื่อนขึ้น", "Move up")).clicked() {
+                        up = Some(k);
+                    }
+                    if ui.add_enabled(!locked, Button::new("×")).on_hover_text(self.t("เอา stem นี้ออก", "Remove this stem")).clicked() {
+                        del = Some(k);
+                    }
+                });
+                ui.end_row();
+            }
+        });
+        let s = &mut self.set.songs[i];
+        if let Some(k) = up {
+            s.tracks.swap(k, k - 1);
+        }
+        if let Some(k) = del {
+            let t = s.tracks.remove(k);
+            s.autos.iter_mut().for_each(|c| c.items.retain(|x| x.0 != Target::Track(t.id) && x.0 != Target::TrackMute(t.id)));
+        }
     }
     /// The click that came with the song, or the app's own: turning one on turns the other off, as two would blur the beat.
     pub fn which_click(&mut self, ui: &mut Ui, i: usize) {

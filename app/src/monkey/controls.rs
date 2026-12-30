@@ -68,7 +68,7 @@ fn import_window_is_quick() {
     a.got(d, vec![], crate::screen::intake::What::New(None));
     cost(&mut a, "importing 18 stems");
 }
-/// Two fingers on the trackpad move the fader under the pointer once that is switched on, and nothing else.
+/// Two fingers on the trackpad move the fader under the pointer while that is switched on, and nothing else.
 #[test]
 fn two_fingers_move_a_fader() {
     for size in [vec2(1366.0, 900.0), vec2(1060.0, 640.0)] {
@@ -89,8 +89,9 @@ fn two_fingers_move_a_fader() {
         };
         let at = place(&h, &a, 1).center();
         let was = track(&a, 1);
+        a.st.swipe = false;
         swipe(&mut h, &mut a, at, vec2(0.0, 60.0));
-        assert_eq!(track(&a, 1), was, "off until it is asked for");
+        assert_eq!(track(&a, 1), was, "whoever switched it off scrolls");
         (a.st.swipe, a.st.swipe_speed) = (true, SWIPES.len() - 1);
         // down, as far as the fingers went, and only this one
         let others: Vec<f32> = (0..a.set.songs[0].tracks.len()).filter(|k| *k != 1).map(|k| track(&a, k)).collect();
@@ -203,6 +204,49 @@ fn the_look_can_be_changed() {
     for (k, name) in [(1, "Orange"), (0, "Colours")] {
         h.press(&mut a, name);
         assert_eq!(a.st.icon, k, "{name}");
+    }
+}
+/// What changes from show to show comes first in the song's window and its files come last. One that won't open is told of on top all the
+/// same, with the way there.
+#[test]
+fn the_files_are_at_the_end_of_the_song_window() {
+    for size in [vec2(1366.0, 900.0), vec2(1060.0, 640.0)] {
+        let (mut h, mut a) = Hand::new(size);
+        while !a.busy.is_empty() {
+            a.tick();
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        a.song_win = Some(a.set.songs[0].id);
+        h.see(&mut a);
+        let win = h.ctx.memory(|m| m.area_rect(Id::new("song"))).unwrap();
+        let scroll = |h: &mut Hand, a: &mut App, by: f32| {
+            h.frame(a, vec![egui::Event::PointerMoved(win.center()), egui::Event::MouseWheel { unit: MouseWheelUnit::Point, delta: vec2(0.0, by), modifiers: Modifiers::NONE }]);
+            (0..20).for_each(|_| drop(h.frame(a, vec![])));
+        };
+        // read from top to bottom
+        let parts = ["Key and tempo", "Click and voice guide", "Pad", "Start, end and transition", "Saved versions", "Stem", "+ Add stems…", "Replace…", "Remove from setlist"];
+        let mut seen: Vec<String> = vec![];
+        for _ in 0..12 {
+            let mut l: Vec<_> = h.see(&mut a).into_iter().filter(|x| win.contains_rect(x.1) && x.2.contains_rect(x.1) && parts.contains(&x.0.as_str())).collect();
+            l.sort_by(|x, y| x.1.top().total_cmp(&y.1.top()));
+            for x in l {
+                if !seen.contains(&x.0) {
+                    seen.push(x.0);
+                }
+            }
+            scroll(&mut h, &mut a, -120.0);
+        }
+        assert_eq!(seen, parts, "{size:?}");
+        scroll(&mut h, &mut a, 9000.0);
+        assert!(!h.see(&mut a).iter().any(|x| x.0 == "Go to the stems"));
+        let w = a.wants(&a.set.songs[0])[1].clone();
+        a.failed.insert(w, Msg::raw("gone"));
+        assert!(h.see(&mut a).iter().any(|x| x.0 == "1 file won't open" && x.2.contains_rect(x.1)));
+        h.press(&mut a, "Go to the stems");
+        (0..40).for_each(|_| drop(h.frame(&mut a, vec![])));
+        let l = h.see(&mut a);
+        assert!(["Stem", "+ Add stems…"].iter().all(|w| l.iter().any(|x| x.0 == *w && x.2.contains_rect(x.1))), "{size:?}");
+        healthy(&a);
     }
 }
 #[test]
@@ -351,7 +395,7 @@ fn clearing_the_cache_leaves_the_songs_ready() {
         }
         assert!(a.kept.0.unwrap().used > 0);
         h.press(&mut a, "Clear unused cache");
-        while old.exists() || a.toast.is_none() || a.busy.contains(&"cache") {
+        while old.exists() || a.toast.is_none() || a.busy.contains(&"clearing") {
             h.see(&mut a);
             assert!(t.elapsed().as_secs() < 60);
         }
@@ -360,7 +404,16 @@ fn clearing_the_cache_leaves_the_songs_ready() {
         // all of it only after a question
         h.press(&mut a, "Clear all cache…");
         assert!(matches!(a.confirm, Some((_, crate::app::Confirm::ClearCache))) && ready(&a));
-        a.confirm = None;
+        // it stays cleared, says so, and there is a key for having it all back
+        h.press(&mut a, "Yes");
+        (0..20).for_each(|_| drop(h.see(&mut a)));
+        assert!(a.cleared.is_some() && !ready(&a) && mine.iter().all(|f| f.exists()), "a test deletes nothing the others need");
+        h.press(&mut a, "Prepare them now");
+        while !ready(&a) {
+            h.see(&mut a);
+            assert!(t.elapsed().as_secs() < 60);
+        }
+        assert!(a.cleared.is_none() && !h.see(&mut a).iter().any(|x| x.0 == "Prepare them now"));
         healthy(&a);
     }
 }

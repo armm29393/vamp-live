@@ -273,12 +273,12 @@ impl App {
         if n == 0 {
             return;
         }
-        let mut keep = HashSet::new();
+        let (mut keep, rests) = (HashSet::new(), self.resting());
         // current song first, then the rest in playing order
         for i in (self.cur..n).chain(0..self.cur) {
             for w in self.wants(&self.set.songs[i]) {
                 keep.insert(w.clone());
-                if self.pcms.contains_key(&w) || self.failed.contains_key(&w) || self.loading.contains(&w) || self.loading.len() >= 8 {
+                if rests || self.pcms.contains_key(&w) || self.failed.contains_key(&w) || self.loading.contains(&w) || self.loading.len() >= 8 {
                     continue;
                 }
                 self.loading.insert(w.clone());
