@@ -1,17 +1,17 @@
 # Translating Vamp Live
 
-Every language apart from Thai and English is one file in this folder, named after its code: `es.json`, `pt-BR.json`, `zh-Hans.json`. Adding a language means adding a file. No programming is needed.
+Every language apart from Thai and English is one file in this folder, named after its code: `es.json`, `pt-BR.json`, `zh-Hans.json`. Adding a language means adding a file and opening a pull request. No programming is needed, and all of it can be done in the browser.
 
-## Try it in the app
+## A new language
 
-You only need the app itself.
+1. Open [template.json](template.json) here on GitHub and copy all of it.
+2. Go back to this folder and press **Add file > Create new file**. GitHub makes a copy of the project for you to write in (a fork): let it. Name the file after your language's code, for example `es.json`. Use the two letter code (`es`, `fr`, `ja`), and add a region or a script only where it matters (`pt-BR`, `zh-Hans`).
+3. Paste, and fill in your translation. You don't have to do everything at once: a file that is half done is welcome.
+4. Press **Commit changes…**, then **Propose changes**, and then **Create pull request**.
 
-1. In Vamp Live, open **Settings > General** and press **Translate the app…**. A folder opens, with `template.json` in it.
-2. Copy `template.json` and name the copy after your language's code, for example `es.json`. Use the two letter code (`es`, `fr`, `ja`), and add a region or a script only where it matters (`pt-BR`, `zh-Hans`).
-3. Fill in the file with any text editor, and save it as UTF-8.
-4. Choose your language in **Settings > General**. While that page is open, the app reads your file again each time you save, so you see every change at once. If something is wrong with the file, the page says what and where.
+To improve a language the app already has, open its file, press the pencil and go on from step 4.
 
-To improve a language the app already has, choose it first and then press **Translate the app…**. Its file is put into the folder too, and yours is used in its place.
+The next version of the app has your language in the list, under **Settings > General** and in the window that a new person sees first.
 
 ## The file
 
@@ -29,7 +29,7 @@ To improve a language the app already has, choose it first and then press **Tran
 
 - `language` is the name of the language in the language itself. `translators` is shown when the pointer rests on it, and may stay empty.
 - The English on the left is how the app finds a text. Leave it exactly as it is, and write your translation on the right.
-- **An empty text shows in English.** You don't have to do everything at once: a file that is half done is welcome.
+- **An empty text shows in English.**
 - **Keep what stands between `{ }`**, such as `{name}` or `{n}`. The app puts a name or a number there. You may move it to where your language wants it, but don't translate it.
 - **Numbers.** Some texts change with a number, and take several forms. Fill in the ones your language has and leave out the rest; `other` is always needed. The names are those of [Unicode's plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html): Spanish has `one` and `other`, Russian `one`, `few` and `many`, Japanese only `other`.
 - What follows `||` explains which meaning is meant. It never shows on the screen: don't translate it.
@@ -43,16 +43,15 @@ To improve a language the app already has, choose it first and then press **Tran
 - Thai and English are written in the source code and can't be changed with a file.
 - The app can't draw scripts that run from right to left or whose letters join or stack: Arabic, Hebrew, Persian, Urdu, Hindi, Bengali, Tamil, Khmer, Burmese, Lao. Latin, Greek, Cyrillic, Chinese, Japanese and Korean work.
 
-## Send it in
+## See it on the screen
 
-Add your file to `app/lang/` and open a pull request, or send the file to whoever looks after the app. If you have Rust, check it first, from `app/`:
+This isn't needed for a pull request. If you have [Rust](https://rustup.rs), you can look at your language in the app before you send it. Run these from `app/`:
 
 ```sh
-cargo test texts                                       # checks every file here
-LIVESTEMS_VIEW=lang:es cargo run -- --screenshot shots/es.png   # a picture in your language
+cargo test texts                                                # checks every file here, and says what is wrong and where
+cargo run                                                       # the app: choose your language in Settings > General
+LIVESTEMS_VIEW=lang:es cargo run -- --screenshot shots/es.png   # only a picture of it
 ```
-
-The next build of the app has your language in the list.
 
 ## When the texts in the app change
 

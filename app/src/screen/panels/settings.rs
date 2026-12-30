@@ -1,6 +1,6 @@
 //! The settings window and its tabs.
 use super::*;
-use crate::screen::{intake::mini, theme};
+use crate::screen::theme;
 use crate::system::icon;
 
 /// A square to scan: dark on white with the empty edge that cameras need, in whole points so it stays sharp.
@@ -185,16 +185,11 @@ impl App {
     pub(super) fn tones(&self) -> [(Tone, &'static str); 3] {
         [(Tone::Auto, self.t("ตามเครื่อง", "Same as the computer")), (Tone::Dark, self.t("มืด", "Dark")), (Tone::Light, self.t("สว่าง", "Light"))]
     }
-    /// All languages there are.
-    pub fn tongues(&self) -> Vec<Lang> {
-        [Lang::En, Lang::Th].into_iter().chain(self.langs.list.iter().map(|p| Lang::More(p))).collect()
-    }
     fn pick_lang(&mut self, ui: &mut Ui) {
-        self.watch_langs();
         ui.horizontal_wrapped(|ui| {
             // whoever ends up in a language they can't read finds the way back
             ui.label("Language / ภาษา");
-            for l in self.tongues() {
+            for l in self.langs.clone() {
                 let b = ui.selectable_label(self.st.lang == l, crate::screen::thai::shape(l.name()));
                 let b = match l {
                     Lang::More(p) if !p.by.is_empty() => b.on_hover_text(self.tell(msg!("แปลโดย {names}", "Translated by {names}", names = p.by.join(", ")))),
@@ -204,17 +199,11 @@ impl App {
                     self.st.lang = l;
                 }
             }
-            if mini(ui, self.t("แปลเป็นภาษาอื่น…", "Translate the app…")).clicked() {
-                self.translate();
-            }
         });
         if let Lang::More(p) = self.st.lang {
             if p.done() < 100 {
                 note(ui, &self.tell(msg!("แปลแล้ว {n}% ที่เหลือเป็นภาษาอังกฤษ", "{n}% translated. The rest is in English", n = p.done())));
             }
-        }
-        for w in self.langs.wrong.iter().take(6) {
-            ui.label(RichText::new(crate::screen::thai::shape(w)).size(12.0).color(deep(ORANGE)));
         }
     }
     fn tab_general(&mut self, ui: &mut Ui) {

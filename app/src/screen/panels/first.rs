@@ -48,7 +48,7 @@ impl App {
             // whoever can't read the language in use finds their own
             ui.label(RichText::new("Language / ภาษา").color(dim()));
             ui.add_space(GAP);
-            let l = self.tongues();
+            let l = self.langs.clone();
             let (r, _) = ui.allocate_exact_size(vec2(WIDE, l.len().div_ceil(ROW) as f32 * (34.0 + GAP) - GAP), Sense::hover());
             let w = (WIDE - GAP * (ROW - 1) as f32) / ROW as f32;
             for (k, l) in l.into_iter().enumerate() {

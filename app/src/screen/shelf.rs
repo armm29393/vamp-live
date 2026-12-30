@@ -162,7 +162,7 @@ impl App {
             }
             if ui.button(self.t("เปิดโฟลเดอร์ไฟล์", "Show the files")).clicked() && !self.quiet {
                 let dir = stems::library_dir().join(s.lib.to_string());
-                crate::app::langs::show_folder(&dir);
+                crate::system::show_folder(&dir);
             }
             if ui.button(RichText::new(self.t("ลบออกจากคลังเพลง…", "Delete from library…")).color(deep(RED))).clicked() {
                 let u = stems::users(s.lib, &self.set);

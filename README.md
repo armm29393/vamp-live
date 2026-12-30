@@ -55,6 +55,10 @@ When it first opens, the app asks for your language and whether it should be dar
 
 Change them, or assign MIDI pedals, in Settings > Controls.
 
+## Another language
+
+The app speaks English and Thai. To add yours, fill in one file and open a pull request. It takes no code, and you can do it in the browser: [how to translate](app/lang/README.md).
+
 ## Building it
 
 You need [Rust](https://rustup.rs), and the tools of your system:
@@ -79,7 +83,7 @@ The app always uses the setlists on your computer. To leave them alone, give it 
 | `app/src/screen` | Everything you see and press |
 | `app/src/library` | Importing songs |
 | `app/src/system` | MIDI, the remote, and what differs between systems |
-| `app/lang` | Translations. One file adds a language, and [this is how](app/lang/README.md) |
+| `app/lang` | Translations, one file for each language |
 
 ## Made by others
 

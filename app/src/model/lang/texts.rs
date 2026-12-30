@@ -180,8 +180,10 @@ fn a_file_becomes_a_language() {
     let json = r#"{ "language": "Русский", "texts": {
         "Settings": "Настройки", "Fade out": "", "Import {n} songs": { "one": "{n} песня", "few": "{n} песни", "many": "{n} песен", "other": "" },
         "New device: {name}": "Новое устройство", "Again||the same section once more": "Ещё раз||once more" } }"#;
-    let (p, wrong) = Pack::read("ru", json).unwrap();
+    // some editors on Windows put a mark in front
+    let (p, wrong) = Pack::read("ru", &format!("\u{feff}{json}")).unwrap();
     assert!(wrong.len() == 1 && wrong[0].contains("{name}"), "one that lost its name: {wrong:?}");
+    assert_eq!((p.name.as_str(), p.done()), ("Русский", 0), "a few texts of many are not yet one percent");
     let l = Lang::More(Box::leak(Box::new(p)));
     assert_eq!((l.t("ตั้งค่า", "Settings"), l.t("เฟดออก", "Fade out"), l.t("วนท่อนนี้อีก", "Again||the same section once more")), ("Настройки", "Fade out", "Ещё раз"));
     assert_eq!(Lang::En.t("วนท่อนนี้อีก", "Again||the same section once more"), "Again");
@@ -196,19 +198,6 @@ fn a_file_becomes_a_language() {
     // and what can't be a language
     assert!(Pack::read("ru", "{ \"language\": \"x\",\n \"texts\": { \"a\" \"b\" } }").err().unwrap().contains("line 2"), "says where");
     assert!(Pack::read("my language", "{}").is_err() && Pack::read("en", json).is_err() && Pack::read("pt-BR", json).is_ok());
-}
-#[test]
-fn a_folder_of_ones_own() {
-    let d = std::env::temp_dir().join(format!("livestems-lang-{}", crate::model::new_id()));
-    assert_eq!(theirs(&d).0.len(), 0, "no folder yet");
-    std::fs::create_dir_all(&d).unwrap();
-    std::fs::write(d.join("template.json"), TEMPLATE).unwrap();
-    std::fs::write(d.join("eo.json"), "\u{feff}{ \"language\": \"Esperanto\", \"translators\": [\"A\"], \"texts\": { \"Settings\": \"Agordoj\" } }").unwrap();
-    std::fs::write(d.join("nl.json"), "{ \"language\": ").unwrap();
-    let (l, wrong) = theirs(&d);
-    assert!(l.len() == 1 && l[0].code == "eo" && l[0].name == "Esperanto" && l[0].done() == 0, "a text of many is not yet one percent");
-    assert!(wrong.len() == 1 && wrong[0].starts_with("nl.json: "), "{wrong:?}");
-    std::fs::remove_dir_all(&d).unwrap();
 }
 #[test]
 fn saved_as_before() {

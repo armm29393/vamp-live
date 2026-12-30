@@ -5,7 +5,6 @@ mod drawn;
 mod files;
 mod jobs;
 pub mod keeper;
-pub mod langs;
 mod metro;
 mod phone;
 mod player;
@@ -366,7 +365,8 @@ pub struct App {
     pub reading: Option<(u64, Arc<Progress>, What)>,
     pub saving: Option<Arc<Progress>>,
     pub hear: Option<Hear>,
-    pub langs: langs::Langs,
+    /// every language to choose from
+    pub langs: Vec<Lang>,
     pub lib_win: bool,
     /// the songs of the Playback app, to choose from
     pub theirs: Option<crate::screen::playback::Theirs>,
@@ -415,8 +415,6 @@ impl App {
         let set = last.ok().flatten().unwrap_or_default();
         let first = set.id == 0;
         let mut a = App::of(quiet, st, set, audio, midi, crate::sound::audio::watch(), touch, Arc::new(pool), (tx, rx));
-        a.langs = langs::Langs::of((!quiet || std::env::var_os("LIVESTEMS_DATA").is_some()).then(|| data_dir().join("lang")));
-        a.read_langs();
         a.hello = !quiet && !a.st.greeted;
         if first {
             a.set = a.blank_list();
@@ -569,7 +567,7 @@ impl App {
             reading: None,
             saving: None,
             hear: None,
-            langs: langs::Langs::of(None),
+            langs: Lang::all(),
             lib_win: false,
             theirs: None,
             lib: vec![],
@@ -597,7 +595,7 @@ impl App {
             // every text a third longer: shows what doesn't fit, and what nobody can translate yet
             "long" => self.st.lang = Lang::More(Pack::long()),
             // a language by its code: LIVESTEMS_VIEW=lang:es
-            w if w.starts_with("lang:") => self.st.lang = self.langs.list.iter().find(|p| p.code == w[5..]).map_or(Lang::of(&w[5..]), |p| Lang::More(p)),
+            w if w.starts_with("lang:") => self.st.lang = Lang::of(&w[5..]),
             "sections" => self.edit = Edit::Sections,
             // the strip of the newer skins, drawn out to the end of a section
             "closer" => {

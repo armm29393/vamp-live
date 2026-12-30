@@ -123,7 +123,7 @@ impl App {
                 self.say(m);
             }
             if ui.button(self.t("เปิดโฟลเดอร์ไฟล์ log", "Show the log file")).clicked() && !self.quiet {
-                crate::app::langs::show_folder(&bench::kept());
+                crate::system::show_folder(&bench::kept());
             }
         });
         note(ui, &self.tell(msg!("ส่งไฟล์นี้ให้คนช่วยวิเคราะห์ได้: {name}", "Send this file to whoever is to look into it: {name}", name = r.file())));

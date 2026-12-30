@@ -102,7 +102,7 @@ impl App {
     /// Is the open setlist still like that? The language may have been another one when it was made.
     pub fn is_blank(&self) -> bool {
         let s = &self.set;
-        s.songs.is_empty() && s.date.is_empty() && s.notes.is_empty() && self.tongues().iter().any(|l| s.title == plain(l.t("เซ็ตลิสต์ใหม่", "New setlist")))
+        s.songs.is_empty() && s.date.is_empty() && s.notes.is_empty() && self.langs.iter().any(|l| s.title == plain(l.t("เซ็ตลิสต์ใหม่", "New setlist")))
     }
     /// Calls it by its name in the language that was chosen just now. That is no step to undo.
     pub fn name_blank(&mut self) {

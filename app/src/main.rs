@@ -146,7 +146,7 @@ impl Root {
     }
     /// The language in use needs its letters, and so do the names of all of them while they are there to choose from.
     fn letters(&mut self, ctx: &Context, app: &App) {
-        let names = app.langs.list.iter().filter(|_| app.settings_win || app.hello).filter_map(|p| far(&p.code));
+        let names = app.langs.iter().filter(|_| app.settings_win || app.hello).filter_map(|l| far(l.code()));
         let mut want: Vec<usize> = far(app.st.lang.code()).into_iter().chain(names).chain(self.far.iter().copied()).collect();
         // Japanese and Chinese draw some of the same letters differently: the one in use comes first
         let mut once = std::collections::HashSet::new();

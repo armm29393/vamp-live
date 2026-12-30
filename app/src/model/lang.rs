@@ -3,14 +3,12 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Display;
-use std::path::Path;
 use std::sync::OnceLock;
 
 // OURS: (code, what is in the file) of everything in `lang/`, put together by build.rs
 include!(concat!(env!("OUT_DIR"), "/langs.rs"));
 /// Every text there is, with nothing filled in. Written by the test `texts`.
 pub const TEMPLATE: &str = include_str!("../../lang/template.json");
-pub const HOW_TO: &str = include_str!("../../lang/README.md");
 
 /// One text in Thai and in English.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -247,6 +245,10 @@ impl Lang {
             c => Lang::More(ours().iter().copied().find(|p| p.code == c).unwrap_or_else(|| Box::leak(Box::new(Pack::new(c, c.into(), vec![], HashMap::new()))))),
         }
     }
+    /// Every language to choose from.
+    pub fn all() -> Vec<Lang> {
+        [Lang::En, Lang::Th].into_iter().chain(ours().iter().map(|p| Lang::More(p))).collect()
+    }
     pub fn code(&self) -> &'static str {
         match self {
             Lang::Th => "th",
@@ -292,33 +294,14 @@ impl Lang {
         crate::screen::thai::shape(&fill(t, &m.vals))
     }
 }
-/// The languages that come with the app.
-pub fn ours() -> &'static [&'static Pack] {
+/// The languages out of files, by name.
+fn ours() -> &'static [&'static Pack] {
     static L: OnceLock<Vec<&'static Pack>> = OnceLock::new();
-    L.get_or_init(|| OURS.iter().filter_map(|(c, t)| Pack::read(c, t).ok()).map(|p| &*Box::leak(Box::new(p.0))).collect())
-}
-/// The ones in a folder of the person's own. What such a file leaves out comes from the app's file of that language.
-pub fn theirs(dir: &Path) -> (Vec<&'static Pack>, Vec<String>) {
-    let (mut l, mut wrong) = (vec![], vec![]);
-    let mut files: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "json")).collect();
-    files.sort();
-    for p in files {
-        let code = p.file_stem().unwrap_or_default().to_string_lossy().to_string();
-        if code == "template" || code.starts_with('.') {
-            continue;
-        }
-        match std::fs::read_to_string(&p).map_err(|e| e.to_string()).and_then(|t| Pack::read(&code, &t)) {
-            Ok((mut p, w)) => {
-                wrong.extend(w.into_iter().map(|w| format!("{code}.json: {w}")));
-                if let Some(o) = ours().iter().find(|o| o.code == p.code) {
-                    o.texts.iter().for_each(|(k, v)| { p.texts.entry(k.clone()).or_insert_with(|| v.clone()); });
-                }
-                l.push(&*Box::leak(Box::new(p)));
-            }
-            Err(e) => wrong.push(format!("{code}.json: {e}")),
-        }
-    }
-    (l, wrong)
+    L.get_or_init(|| {
+        let mut l: Vec<&'static Pack> = OURS.iter().filter_map(|(c, t)| Pack::read(c, t).ok()).map(|p| &*Box::leak(Box::new(p.0))).collect();
+        l.sort_by(|a, b| a.name.cmp(&b.name));
+        l
+    })
 }
 
 // ---------- sentences with something in them ----------

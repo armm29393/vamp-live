@@ -37,6 +37,11 @@ pub fn dark(_: &eframe::egui::Context) -> Option<bool> {
 pub fn dark(ctx: &eframe::egui::Context) -> Option<bool> {
     ctx.system_theme().map(|t| t == eframe::egui::Theme::Dark)
 }
+/// Opens a folder in Finder or Explorer.
+pub fn show_folder(d: &std::path::Path) {
+    let app = if cfg!(target_os = "macos") { "open" } else if cfg!(windows) { "explorer" } else { "xdg-open" };
+    let _ = std::process::Command::new(app).arg(d).spawn();
+}
 /// Has the system wake this thread on time, as somebody waits for what it does. Not for the sound thread, which has its own.
 #[cfg(target_os = "macos")]
 pub fn prompt() {
