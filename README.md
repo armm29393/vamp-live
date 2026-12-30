@@ -34,7 +34,7 @@ Get it from the [download page](https://github.com/armm29393/vamp-live/releases/
 
 The app isn't registered with Apple or Microsoft yet, so your computer asks before it opens the first time. The website shows [what to press](https://armm29393.github.io/vamp-live-web/#install).
 
-When it first opens, the app asks for your language and whether it should be dark or light. Then it shows you around in seven short steps, with three practice songs to try them on. If you know your way, skip it and start with an empty setlist.
+The app starts in your computer's language if it speaks it, and in English if not. In Thailand it starts in Thai even when the computer is set to English. The first window lets you change that and choose dark or light. Then the app shows you around in seven short steps, with three practice songs to try them on. If you know your way, skip it and start with an empty setlist.
 
 ## Shortcuts
 

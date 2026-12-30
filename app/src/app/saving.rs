@@ -55,17 +55,18 @@ fn store<T: Clone>(now: &T, saved: &mut T, write: impl FnOnce(&T) -> std::io::Re
     *saved = now.clone();
     Ok(())
 }
-/// The saved settings. A file that can't be read is put aside, since the next change would write over it;
-/// its new name comes back too.
-pub(super) fn saved_settings(path: &Path, aside: bool) -> (Settings, Option<String>) {
+/// The saved settings, or what a new computer begins with, in its own language. A file that can't be read is put aside, since
+/// the next change would write over it; its new name comes back too. Quiet mode leaves it, and is the same on every computer.
+pub(super) fn saved_settings(path: &Path, quiet: bool) -> (Settings, Option<String>) {
+    let new = || Settings { lang: if quiet { Lang::En } else { Lang::of_computer() }, ..Default::default() };
     match read_json(path) {
-        Ok(s) => (s.map(tidy).unwrap_or_default(), None),
-        Err(_) if aside => {
+        Ok(s) => (s.map_or_else(new, tidy), None),
+        Err(_) if quiet => (new(), None),
+        Err(_) => {
             let name = |n: usize| if n < 2 { "settings (damaged).json".to_string() } else { format!("settings (damaged {n}).json") };
             let free = (1..).map(name).find(|n| !path.with_file_name(n).exists());
-            (Settings::default(), free.filter(|n| std::fs::rename(path, path.with_file_name(n)).is_ok()))
+            (new(), free.filter(|n| std::fs::rename(path, path.with_file_name(n)).is_ok()))
         }
-        Err(_) => (Settings::default(), None),
     }
 }
 /// The setlist that was open last: none on a new computer, an error when it can't be read.
@@ -254,17 +255,19 @@ mod tests {
         let d = std::env::temp_dir().join(format!("livestems-settings-{}", new_id()));
         std::fs::create_dir_all(&d).unwrap();
         let p = d.join("settings.json");
-        assert_eq!(saved_settings(&p, true), (Settings::default(), None), "a new computer has none, and that is fine");
+        let new = || Settings { lang: Lang::of_computer(), ..Default::default() };
+        assert_eq!(saved_settings(&p, false), (new(), None), "a new computer has none, and that is fine");
+        assert_eq!(saved_settings(&p, true), (Settings::default(), None), "a picture is the same on every computer");
         for name in ["settings (damaged).json", "settings (damaged 2).json"] {
             std::fs::write(&p, format!("{{ half of {name}")).unwrap();
-            assert_eq!(saved_settings(&p, false), (Settings::default(), None));
+            assert_eq!(saved_settings(&p, true), (Settings::default(), None));
             assert!(p.exists(), "taking a picture changes nothing");
-            assert_eq!(saved_settings(&p, true), (Settings::default(), Some(name.into())));
+            assert_eq!(saved_settings(&p, false), (new(), Some(name.into())));
             assert!(!p.exists() && std::fs::read_to_string(d.join(name)).unwrap().ends_with(name));
         }
         let st = tidy(Settings { auto_pan: true, ..Default::default() });
         save_json(&p, &st).unwrap();
-        assert_eq!(saved_settings(&p, true), (st, None));
+        assert_eq!(saved_settings(&p, false), (st, None));
     }
     /// Whoever has used the app before finds it as they left it: only a new computer begins with English, the newest skin and the tone of
     /// the computer, and only there is anybody asked about it.

@@ -396,7 +396,7 @@ impl App {
     pub fn new(quiet: bool, settings: Option<Settings>) -> App {
         let (st, aside) = match settings {
             Some(s) => (tidy(s), None),
-            None => saved_settings(&data_dir().join("settings.json"), !quiet),
+            None => saved_settings(&data_dir().join("settings.json"), quiet),
         };
         let midi = Midi::start();
         let (tx, rx) = unbounded();

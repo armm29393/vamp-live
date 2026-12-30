@@ -190,7 +190,8 @@ fn a_file_becomes_a_language() {
     let songs = |l: Lang, n: usize| l.tell(&msg!("นำเข้า {n} เพลง", "Import {n} song" | "Import {n} songs"; n));
     assert_eq!([1, 3, 5, 11, 22].map(|n| songs(l, n)), ["1 песня", "3 песни", "5 песен", "11 песен", "22 песни"]);
     assert_eq!([1, 2].map(|n| songs(Lang::En, n)), ["Import 1 song", "Import 2 songs"]);
-    assert_eq!(songs(Lang::Th, 2), "นำเข้า 2 เพลง");
+    // the letters are the font's own once a window has been drawn, as other tests here do
+    assert_eq!(crate::screen::thai::plain(&songs(Lang::Th, 2)), "นำเข้า 2 เพลง");
     // a name with braces in it is only a name
     let new = |l: Lang| l.tell(&msg!("พบอุปกรณ์ใหม่: {name}", "New device: {name}", name = "{n} {name"));
     assert_eq!([new(Lang::En), new(l)], ["New device: {n} {name"; 2], "English, as the translation can't be used");
@@ -198,6 +199,39 @@ fn a_file_becomes_a_language() {
     // and what can't be a language
     assert!(Pack::read("ru", "{ \"language\": \"x\",\n \"texts\": { \"a\" \"b\" } }").err().unwrap().contains("line 2"), "says where");
     assert!(Pack::read("my language", "{}").is_err() && Pack::read("en", json).is_err() && Pack::read("pt-BR", json).is_ok());
+}
+#[test]
+fn a_new_computer_begins_in_its_own_language() {
+    let pack = |code: &str, share: usize| {
+        let l: Vec<&String> = known().keys().collect();
+        let texts = l[..l.len() * share / 100].iter().map(|k| (k.to_string(), Text::One("x".into()))).collect();
+        Lang::More(Box::leak(Box::new(Pack::new(code, code.into(), vec![], texts))))
+    };
+    let all = [Lang::En, Lang::Th, pack("es", 100), pack("fr", 30), pack("pt", 100), pack("pt-BR", 90), pack("zh-Hans", 100)];
+    let code = |read: &[&str], country: &str| Lang::suits(&all, &read.iter().map(|l| l.to_string()).collect::<Vec<_>>(), country).code();
+    for (read, country, want) in [
+        // Thai, wherever that is, and a computer in Thailand that was left in English
+        (&["th-TH", "en-US"][..], "TH", "th"),
+        (&["th"], "US", "th"),
+        (&["en-TH", "th-TH"], "TH", "th"),
+        (&["en-US"], "TH", "th"),
+        (&[], "TH", "th"),
+        // English elsewhere, and for whoever reads something in Thailand that the app hasn't got
+        (&["en-US", "th-TH"], "US", "en"),
+        (&["ja-JP", "en-US", "th-TH"], "TH", "en"),
+        (&["ja-JP"], "JP", "en"),
+        (&[], "", "en"),
+        // a language out of a file goes by the list alone, and a half-done one isn't chosen for anybody
+        (&["es-419", "en-US"], "MX", "es"),
+        (&["es-ES"], "TH", "es"),
+        (&["fr-FR", "es-ES"], "FR", "es"),
+        (&["PT-br"], "BR", "pt-BR"),
+        (&["pt-PT"], "PT", "pt"),
+        (&["zh-Hans-CN"], "CN", "zh-Hans"),
+        (&["est-EE", "zh-Hant-TW", "ภาษาไทย"], "EE", "en"),
+    ] {
+        assert_eq!(code(read, country), want, "{read:?} in {country:?}");
+    }
 }
 #[test]
 fn saved_as_before() {

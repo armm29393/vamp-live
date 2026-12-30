@@ -49,6 +49,21 @@ pub fn today() -> i64 {
     let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
     crate::model::day::day(&format!("{}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay)).unwrap_or(0)
 }
+/// See `system::locale`.
+pub fn locale() -> (Vec<String>, String) {
+    use windows::core::PWSTR;
+    use windows::Win32::Globalization::{GetGeoInfoW, GetUserGeoID, GetUserPreferredUILanguages, GEOCLASS_NATION, GEO_ISO2, MUI_LANGUAGE_NAME};
+    let (mut read, mut at, mut n) = ([0u16; 512], [0u16; 8], 0);
+    let mut len = read.len() as u32;
+    // SAFETY: the first writes at most `len` characters into `read`, names with a zero after each, and the second no more than
+    // `at` holds. What they can't tell stays empty.
+    unsafe {
+        let _ = GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut n, PWSTR(read.as_mut_ptr()), &mut len);
+        GetGeoInfoW(GetUserGeoID(GEOCLASS_NATION), GEO_ISO2, Some(&mut at), 0);
+    }
+    let names = |b: &[u16]| String::from_utf16_lossy(b).split('\0').filter(|n| !n.is_empty()).map(String::from).collect::<Vec<_>>();
+    (names(&read), names(&at).concat())
+}
 /// Is Windows saving the battery?
 pub fn saver() -> bool {
     let mut s = SYSTEM_POWER_STATUS::default();

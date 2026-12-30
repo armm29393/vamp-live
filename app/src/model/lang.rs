@@ -249,6 +249,24 @@ impl Lang {
     pub fn all() -> Vec<Lang> {
         [Lang::En, Lang::Th].into_iter().chain(ours().iter().map(|p| Lang::More(p))).collect()
     }
+    /// What a new computer begins with.
+    pub fn of_computer() -> Lang {
+        let (read, country) = crate::system::locale();
+        Lang::suits(&Lang::all(), &read, &country)
+    }
+    /// The first language a person reads that the app has, with most of its texts. Many people in Thailand keep their computer
+    /// in English: there the country tells more.
+    fn suits(all: &[Lang], read: &[String], country: &str) -> Lang {
+        let fits = |l: &Lang, tag: &str| {
+            let c = l.code();
+            tag.get(..c.len()).is_some_and(|t| t.eq_ignore_ascii_case(c)) && matches!(tag.as_bytes().get(c.len()), None | Some(b'-'))
+        };
+        if country == "TH" && read.first().is_none_or(|t| fits(&Lang::En, t)) {
+            return Lang::Th;
+        }
+        let ready = |l: &Lang| !matches!(l, Lang::More(p) if p.done() < 80);
+        read.iter().find_map(|t| all.iter().filter(|l| ready(l) && fits(l, t)).max_by_key(|l| l.code().len())).copied().unwrap_or(Lang::En)
+    }
     pub fn code(&self) -> &'static str {
         match self {
             Lang::Th => "th",

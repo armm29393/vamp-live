@@ -11,7 +11,7 @@ Every language apart from Thai and English is one file in this folder, named aft
 
 To improve a language the app already has, open its file, press the pencil and go on from step 4.
 
-The next version of the app has your language in the list, under **Settings > General** and in the window that a new person sees first.
+The next version of the app has your language in the list, under **Settings > General** and in the window that a new person sees first. Once at least 80% of the texts are translated, a new computer that is set to your language starts in it by itself.
 
 ## The file
 
