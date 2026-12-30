@@ -19,7 +19,7 @@ Loop a section until the band is ready, skip one, or go to the next song. Every 
 
 ## Before you use it at a show
 
-0.1 is a trial version. It was tested on a Mac, but not yet with these four:
+0.1 is a beta. It was tested on a Mac, but not yet with these four:
 
 - a real Windows computer
 - a real MIDI pedal
