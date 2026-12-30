@@ -854,11 +854,13 @@ impl App {
                 self.audio.send(Cmd::Enqueue(Some(4)));
                 self.pending = Some(2);
             }
-            // for the pictures on the website: a chorus with the faders where a band has them. Only without a device, as it would be heard
-            "show" if self.audio.silent() => {
+            // for the pictures on the website and in the README: a chorus with the faders where a band has them, or with show:6 the
+            // section of that number, counted from 0. Only without a device, as it would be heard
+            w if (w == "show" || w.starts_with("show:")) && self.audio.silent() => {
                 self.preview("ready");
                 self.sync();
-                if let Some(t) = self.song().map(|s| s.section_start(3) + s.tempos[0].bar_secs()) {
+                let i = w.strip_prefix("show:").and_then(|n| n.parse().ok()).unwrap_or(3);
+                if let Some(t) = self.song().map(|s| s.section_start(i) + s.tempos[0].bar_secs()) {
                     self.seek(t);
                 }
                 self.audio.send(Cmd::Play);

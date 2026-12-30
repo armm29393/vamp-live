@@ -4,7 +4,7 @@
 
 [เว็บไซต์](https://armm29393.github.io/vamp-live-web/th/) · [ดาวน์โหลด](https://github.com/armm29393/vamp-live/releases/latest) · [English](README.md)
 
-![จอเวทีตอนเล่นเพลง บอกว่าอยู่ Chorus 1 เหลืออีก 7 ห้อง และ Verse 2 มาต่อ](.github/stage-th.webp)
+![จอเวทีตอนเล่นเพลง บอกว่าอยู่ Chorus 2 เหลืออีก 7 ห้อง และ Bridge มาต่อ](.github/stage-th.webp)
 
 วนท่อนไว้จนกว่าวงจะพร้อม ข้ามท่อน หรือไปเพลงถัดไป ลงต้นห้องพอดีทุกครั้ง คลิกกับไกด์ดังแค่ในหูวง ส่วนคนดูได้ยินแต่ดนตรี อยากลองก่อนโหลด กดเล่นได้ที่[หน้าเว็บ](https://armm29393.github.io/vamp-live-web/th/)
 

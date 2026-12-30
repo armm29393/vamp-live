@@ -4,7 +4,7 @@ Play multitracks on stage, from a Mac or a Windows computer. It is free and work
 
 [Website](https://armm29393.github.io/vamp-live-web/) · [Download](https://github.com/armm29393/vamp-live/releases/latest) · [ภาษาไทย](README.th.md)
 
-![The stage screen while a song plays: Chorus 1, 7 bars left, Verse 2 comes next](.github/stage.webp)
+![The stage screen while a song plays: Chorus 2, 7 bars left, Bridge comes next](.github/stage.webp)
 
 Loop a section until the band is ready, skip one, or go to the next song. Every change lands on the downbeat. Click and guide stay in the band's ears, and the audience hears only music. You can play with the stage screen on the [website](https://armm29393.github.io/vamp-live-web/) before you download anything.
 
