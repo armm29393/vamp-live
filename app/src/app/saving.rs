@@ -272,9 +272,10 @@ mod tests {
     fn an_update_leaves_the_screen_as_it_was() {
         let new = tidy(Settings::default());
         assert_eq!((new.lang, new.skin, new.tone, new.greeted, new.swipe), (Lang::En, 2, Tone::Auto, false, true));
+        assert_eq!((new.click_sound, new.metro_sound), (METRONOME, Some(METRONOME)));
         let mut v = serde_json::to_value(Settings::default()).unwrap();
         let o = v.as_object_mut().unwrap();
-        for k in ["lang", "skin", "tone", "theme", "theme_light", "greeted", "swipe"] {
+        for k in ["lang", "skin", "tone", "theme", "theme_light", "greeted", "swipe", "click_sound", "metro_sound"] {
             o.remove(k).unwrap();
         }
         let old = |l: &[(&str, serde_json::Value)]| {
@@ -284,6 +285,7 @@ mod tests {
         };
         let s = old(&[]);
         assert_eq!((s.lang, s.skin, s.tone, s.theme, s.greeted, s.swipe), (Lang::Th, 0, Tone::Dark, 0, true, false), "from before there was anything to choose");
+        assert_eq!((s.click_sound, s.metro_sound), (CLASSIC, Some(CLASSIC)));
         let s = old(&[("lang", "En".into()), ("skin", 1.into()), ("theme", 3.into())]);
         assert_eq!((s.lang, s.skin, s.tone, s.theme, s.greeted), (Lang::En, 1, Tone::Dark, 3, true));
         // the one theme there was may have been a light one

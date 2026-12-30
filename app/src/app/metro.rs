@@ -147,11 +147,11 @@ mod tests {
         a.metronome();
         until(&mut a, "runs", |a| a.metro_on());
         let heard = |a: &App| a.metro_clicks.as_ref().map(|c| c.0 .0);
-        assert_eq!(heard(&a), Some(CLASSIC));
+        assert_eq!(heard(&a), Some(METRONOME));
         a.st.metro_sound = Some(2);
         a.tick();
-        assert_eq!((heard(&a), a.st.click_sound), (Some(2), CLASSIC));
-        a.st.click_sound = METRONOME;
+        assert_eq!((heard(&a), a.st.click_sound), (Some(2), METRONOME));
+        a.st.click_sound = CLASSIC;
         a.tick();
         assert_eq!(heard(&a), Some(2), "the songs' sound is not its business");
         // a preset is a tempo and a bar
@@ -164,9 +164,9 @@ mod tests {
         let mut j = serde_json::to_value(&a.st).unwrap();
         assert_eq!(tidy(serde_json::from_value(j.clone()).unwrap()).metro_sound, Some(5));
         j["metro_sound"] = 99.into();
-        assert_eq!(tidy(serde_json::from_value(j.clone()).unwrap()).metro_sound, Some(METRONOME));
+        assert_eq!(tidy(serde_json::from_value(j.clone()).unwrap()).metro_sound, Some(CLASSIC));
         j.as_object_mut().unwrap().remove("metro_sound");
-        assert_eq!(tidy(serde_json::from_value(j).unwrap()).metro_sound, Some(METRONOME));
+        assert_eq!(tidy(serde_json::from_value(j).unwrap()).metro_sound, Some(CLASSIC));
         assert!(Settings::default().metro_sound.is_some(), "without a file as well");
     }
     fn outs(a: &App) -> u64 {

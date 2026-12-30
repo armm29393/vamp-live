@@ -7,9 +7,12 @@ fn metronome_click_can_be_picked() {
     for size in [vec2(1366.0, 900.0), vec2(1060.0, 640.0)] {
         let (mut h, mut a) = Hand::new(size);
         a.settings_win = true;
-        h.press(&mut a, CLICK_SOUNDS[CLASSIC]);
-        h.press(&mut a, CLICK_SOUNDS[METRONOME]);
-        assert_eq!(a.st.click_sound, METRONOME);
+        // it is what the app begins with, so another one comes first
+        for (now, to) in [(METRONOME, CLASSIC), (CLASSIC, METRONOME)] {
+            h.press(&mut a, CLICK_SOUNDS[now]);
+            h.press(&mut a, CLICK_SOUNDS[to]);
+            assert_eq!(a.st.click_sound, to);
+        }
     }
 }
 /// A song's own click sound is heard whatever the settings say; without one it follows them.

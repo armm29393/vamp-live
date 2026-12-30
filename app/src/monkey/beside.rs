@@ -203,7 +203,7 @@ fn it_has_a_sound_of_its_own() {
         t.key(&mut a, Key::Space, NO);
         let songs = a.set.songs.clone();
         let old = a.st.click_sound;
-        t.press(&mut a, CLICK_SOUNDS[CLASSIC]);
+        t.press(&mut a, CLICK_SOUNDS[METRONOME]);
         // every one of them can be seen in that small window
         let size = t.o.borrow().builder.as_ref().unwrap().inner_size.unwrap();
         for n in CLICK_SOUNDS {

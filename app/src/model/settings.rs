@@ -24,7 +24,8 @@ pub const CLICK_SOUNDS: [&str; 12] = [
 pub const CLASSIC: usize = 1;
 /// Most extra loudness for the click, in dB.
 pub const CLICK_GAIN: f32 = 24.0;
-/// Two plain beeps: high for the accent, low for every other click.
+/// Two plain beeps: high for the accent, low for every other click. A new computer begins with them, for the songs and for the
+/// metronome: the app makes them itself, so they are the same in every copy of it.
 pub const METRONOME: usize = 11;
 pub const PAD_SOUNDS: [&str; 4] = ["Warm", "Shimmer", "Deep", "Organ"];
 
@@ -74,6 +75,9 @@ mod before {
     }
     pub fn swipe() -> bool {
         false
+    }
+    pub fn click_sound() -> usize {
+        CLASSIC
     }
 }
 
@@ -225,6 +229,8 @@ pub struct Settings {
     /// its place in `system::icon::ICONS`
     pub icon: usize,
     pub device: Option<String>,
+    /// its place in `CLICK_SOUNDS`, for songs that have none of their own
+    #[serde(default = "before::click_sound")]
     pub click_sound: usize,
     /// extra loudness of the click in dB, for when its volume is all the way up
     pub click_gain: f32,
@@ -306,7 +312,7 @@ impl Default for Settings {
             greeted: false,
             icon: 0,
             device: None,
-            click_sound: 1,
+            click_sound: METRONOME,
             click_gain: 0.0,
             guide_lang: RECORDED.into(),
             sounds: 1,
@@ -345,7 +351,7 @@ impl Default for Settings {
             key_map: default_keys(),
             keys: 1,
             metro: Metro::default(),
-            metro_sound: Some(CLASSIC),
+            metro_sound: Some(METRONOME),
             metro_top: false,
             metros: vec![],
             metro_pick: String::new(),
