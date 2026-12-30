@@ -2,11 +2,11 @@
 
 Play multitracks on stage, from a Mac or a Windows computer. It is free and works offline.
 
-[Website](https://armm29393.github.io/vamp-live/) · [Download](https://github.com/armm29393/vamp-live/releases/latest) · [ภาษาไทย](README.th.md)
+[Website](https://armm29393.github.io/vamp-live-web/) · [Download](https://github.com/armm29393/vamp-live/releases/latest) · [ภาษาไทย](README.th.md)
 
-![The stage screen while a song plays: Chorus 1, 7 bars left, Verse 2 comes next](docs/img/stage.webp)
+![The stage screen while a song plays: Chorus 1, 7 bars left, Verse 2 comes next](.github/stage.webp)
 
-Loop a section until the band is ready, skip one, or go to the next song. Every change lands on the downbeat. Click and guide stay in the band's ears, and the audience hears only music. You can play with the stage screen on the [website](https://armm29393.github.io/vamp-live/) before you download anything.
+Loop a section until the band is ready, skip one, or go to the next song. Every change lands on the downbeat. Click and guide stay in the band's ears, and the audience hears only music. You can play with the stage screen on the [website](https://armm29393.github.io/vamp-live-web/) before you download anything.
 
 ## What it does
 
@@ -32,7 +32,7 @@ Rehearse on the computer you will use, and have a plan B. Please report what goe
 
 Get it from the [download page](https://github.com/armm29393/vamp-live/releases/latest), for macOS 11 or later and 64-bit Windows 10 or 11.
 
-The app isn't registered with Apple or Microsoft yet, so your computer asks before it opens the first time. The website shows [what to press](https://armm29393.github.io/vamp-live/#install).
+The app isn't registered with Apple or Microsoft yet, so your computer asks before it opens the first time. The website shows [what to press](https://armm29393.github.io/vamp-live-web/#install).
 
 When it first opens, the app asks for your language and whether it should be dark or light. Then it shows you around in seven short steps, with three practice songs to try them on. If you know your way, skip it and start with an empty setlist.
 
@@ -80,10 +80,9 @@ The app always uses the setlists on your computer. To leave them alone, give it 
 | `app/src/library` | Importing songs |
 | `app/src/system` | MIDI, the remote, and what differs between systems |
 | `app/lang` | Translations. One file adds a language, and [this is how](app/lang/README.md) |
-| `docs` | The website |
 
 ## Made by others
 
-Thai is set in Noto Sans Thai, in the app and on the website, under the SIL Open Font License. All libraries and their licences are listed in `Licences.txt`, which comes with the installers.
+Thai is set in Noto Sans Thai, under the SIL Open Font License. All libraries and their licences are listed in `Licences.txt`, which comes with the installers.
 
 Vamp Live has nothing to do with MultiTracks, Ableton, Apple or Microsoft. Their names are trademarks of their owners.
