@@ -93,7 +93,7 @@ cargo test monkey                 # ทดสอบโดยกดหน้า�
 
 ## ของที่คนอื่นทำไว้
 
-ฟอนต์ไทยในแอปคือ Noto Sans Thai ใช้ตาม SIL Open Font License เสียงไกด์ภาษาอังกฤษเป็นเสียงสังเคราะห์ ทำด้วย [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) ส่วนไลบรารีทั้งหมดกับสัญญาอนุญาตของแต่ละตัวอยู่ในไฟล์ `Licences.txt` ที่มากับตัวติดตั้ง
+ฟอนต์ไทยในแอปคือ Noto Sans Thai ใช้ตาม SIL Open Font License เสียงไกด์ภาษาอังกฤษเป็นเสียงสังเคราะห์ ทำด้วย [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) ส่วนไลบรารีทั้งหมดกับสัญญาอนุญาตของแต่ละตัวอยู่ในไฟล์ `Licenses.txt` ที่มากับตัวติดตั้ง
 
 Vamp Live ไม่เกี่ยวข้องกับ MultiTracks, Ableton, Apple หรือ Microsoft ชื่อเหล่านี้เป็นเครื่องหมายการค้าของแต่ละเจ้าของ
 

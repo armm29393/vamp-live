@@ -358,6 +358,8 @@ pub struct App {
     /// how close the waveform is; the settings take it over when nothing plays, as every change there goes to the player
     pub zoom: f32,
     pub quit_ok: bool,
+    /// a reset was asked for: nothing is saved any more
+    pub resetting: bool,
     /// setlist, waveform and mixer rows on screen
     pub show: [bool; 3],
     // bringing stems in
@@ -380,6 +382,8 @@ pub enum Confirm {
     DeleteList(PathBuf),
     RemoveSong(u64),
     ClearCache,
+    /// everything the app keeps, and then it closes
+    ResetApp,
     ResetMap(u64),
     Quit,
     /// another setlist, though the open one couldn't be saved
@@ -416,6 +420,9 @@ impl App {
         let first = set.id == 0;
         let mut a = App::of(quiet, st, set, audio, midi, crate::sound::audio::watch(), touch, Arc::new(pool), (tx, rx));
         a.hello = !quiet && !a.st.greeted;
+        if a.st.remote_at_start {
+            a.remote_on(true);
+        }
         if first {
             a.set = a.blank_list();
             // there is nothing before it to go back to
@@ -562,6 +569,7 @@ impl App {
             scroll: None,
             looked: 0.0,
             quit_ok: false,
+            resetting: false,
             show: [true; 3],
             intake: None,
             reading: None,
@@ -1464,6 +1472,7 @@ impl App {
                 }
             }
             Confirm::ClearCache => self.clear_cache(),
+            Confirm::ResetApp => self.reset_app(),
             Confirm::ResetMap(id) => {
                 if let Some(s) = self.set.songs.iter_mut().find(|s| s.id == id) {
                     s.reset_map();

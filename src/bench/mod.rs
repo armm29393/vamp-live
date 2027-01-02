@@ -178,6 +178,7 @@ impl Plan {
         let mut st = st.clone();
         // no lights, no phones and no pedals: this is not a show
         (st.midi_out, st.midi_clock, st.midi_map, st.smpte_rate, st.sine_ch) = (false, None, vec![], None, None);
+        st.remote_at_start = false;
         // it would draw few pictures on purpose
         (st.song_buses, st.song_master, st.master, st.power_saver) = (false, false, 1.0, false);
         st.buses.iter_mut().for_each(|b| (b.vol, b.mute, b.solo) = (0.8, false, false));

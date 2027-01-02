@@ -491,6 +491,8 @@ impl App {
         if ui.switch(&mut on, self.t("เปิดรีโมต", "Turn the remote on")).changed() {
             self.remote_on(on);
         }
+        let l = self.t("เปิดรีโมตเองทุกครั้งที่เปิดแอป", "Turn it on whenever the app opens");
+        ui.switch(&mut self.st.remote_at_start, l);
         let Some(r) = &self.remote else { return };
         ui.add_space(10.0);
         let Some(url) = r.url() else {
@@ -565,12 +567,18 @@ impl App {
                 self.cleared = None;
             }
         } else {
-            note(ui, self.t("ไฟล์เพลงของคุณไม่ถูกลบ และแคชที่ไม่ได้ใช้เกิน 30 วัน แอปจะล้างให้เอง", "Your own files stay. Cache nobody needed for 30 days goes by itself"));
+            note(ui, self.t("เพลงในคลังและไฟล์ของคุณไม่ถูกลบ ที่แอปล้างเองคือแคชที่ไม่ได้ใช้เกิน 30 วัน ใช้เพลงนั้นอีกเมื่อไรก็เตรียมใหม่ให้", "Songs in your library and your own files stay. Only cache nobody needed for 30 days goes by itself, and it is made again when you use the song"));
         }
         heading(ui, self.t("คลังเพลง", "Library"));
         let l = self.t("เก็บสำเนา stem ที่นำเข้าไว้ในแอป", "Keep copies of imported stems in the app");
         ui.switch(&mut self.st.keep_copies, l);
         let kept: u64 = self.lib.iter().map(|e| e.bytes).sum();
         ui.label(self.tell(msg!("คลังเพลงของคุณ: {n} · {size}", "Your library: {n} · {size}", n = self.lib.len(), size = crate::screen::intake::size(kept))));
+        heading(ui, self.t("เริ่มใหม่", "Start over"));
+        note(ui, self.t("ลบเซ็ตลิสต์ คลังเพลง การตั้งค่า และแคช แล้วปิดแอป เปิดครั้งหน้าจะเหมือนใช้ครั้งแรก ไฟล์เพลงต้นฉบับที่อยู่นอกแอปไม่ถูกลบ", "Deletes setlists, the library, settings and cache, then closes the app. Next time it opens as it did the first time. Your own files outside the app stay"));
+        if ui.add_enabled(free, Button::new(RichText::new(self.t("รีเซ็ตแอป…", "Reset the app…")).color(deep(RED)))).clicked() {
+            let m = self.t("รีเซ็ตแอป? เซ็ตลิสต์ เพลงในคลัง และการตั้งค่าทั้งหมดจะหาย เอาคืนไม่ได้ แล้วแอปจะปิด", "Reset the app? All setlists, songs in the library and settings are lost for good, and the app closes");
+            self.confirm = Some((m.into(), Confirm::ResetApp));
+        }
     }
 }

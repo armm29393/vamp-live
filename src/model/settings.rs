@@ -294,6 +294,8 @@ pub struct Settings {
     /// the name of the preset that was chosen last; ask `metro_here` which one is in use
     pub metro_pick: String,
     pub remote_pin: String,
+    /// turn the phone remote on whenever the app opens
+    pub remote_at_start: bool,
     /// the person's own track types
     pub types: Vec<MyType>,
     /// copy imported files into the app's own folder
@@ -356,6 +358,7 @@ impl Default for Settings {
             metros: vec![],
             metro_pick: String::new(),
             remote_pin: String::new(),
+            remote_at_start: false,
             types: vec![],
             keep_copies: true,
             tint: true,

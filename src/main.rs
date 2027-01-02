@@ -360,6 +360,7 @@ fn main() -> eframe::Result {
     let quiet = shot.is_some() || job.is_some();
     if !quiet {
         model::move_in();
+        model::finish_reset(&model::data_dir());
         system::notes::begin(model::data_dir().join("problems.txt"));
     }
     // Windows keeps the one it is given here in its taskbar
@@ -423,7 +424,12 @@ fn main() -> eframe::Result {
         let live = || kept.as_ref().is_some_and(|k| k.app().live_now());
         match shown {
             // closed by the person, or it never opened
-            Ok(r) if r.is_ok() || kept.is_none() => return r,
+            Ok(r) if r.is_ok() || kept.is_none() => {
+                if !quiet {
+                    model::finish_reset(&model::data_dir());
+                }
+                return r;
+            }
             Err(why) if kept.is_none() => std::panic::resume_unwind(why),
             // something under the drawing broke down, and took the window along. The song hasn't noticed: it gets another one
             _ if windows < WINDOWS => {

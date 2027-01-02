@@ -55,6 +55,35 @@ fn bring_along(before: &Path, now: &Path) -> std::io::Result<()> {
     std::os::unix::fs::symlink(now.file_name().unwrap_or_default(), before)?;
     Ok(())
 }
+/// What the app makes in its folder. A reset takes only these, as a folder named with LIVESTEMS_DATA may hold other things.
+const OURS: [&str; 12] = ["setlists", "library", "cache", "last.json", "last.tmp", "practice songs", "voices", "covers", "ableton", "problems.txt", "machine-test", "machine-tests"];
+/// Lies in the folder from the moment a reset is asked for until all of it is gone.
+const RESET: &str = "reset";
+
+pub fn ask_reset(dir: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    std::fs::write(dir.join(RESET), "")
+}
+/// Deletes what the app has kept, if that was asked for. It is tried as the app closes, and once more as it opens:
+/// Windows doesn't delete a file that is still in use.
+pub fn finish_reset(dir: &Path) {
+    if !dir.join(RESET).exists() {
+        return;
+    }
+    let mut all = true;
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        // the settings, and any that were put aside as damaged
+        if OURS.contains(&name.as_str()) || (name.starts_with("settings") && (name.ends_with(".json") || name.ends_with(".tmp"))) {
+            let p = e.path();
+            let r = if e.file_type().is_ok_and(|t| t.is_dir()) { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
+            all &= r.is_ok();
+        }
+    }
+    if all {
+        let _ = std::fs::remove_file(dir.join(RESET));
+    }
+}
 fn led(p: PathBuf, from: &Path, to: &Path) -> PathBuf {
     match p.strip_prefix(from) {
         Ok(rest) => to.join(rest),
@@ -101,6 +130,23 @@ pub fn load_json<T: for<'a> Deserialize<'a>>(path: &Path) -> Option<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_reset_takes_what_the_app_made_and_nothing_else() {
+        let d = std::env::temp_dir().join(format!("livestems-reset-{}", super::super::new_id()));
+        for f in ["setlists/1.json", "library/7/a.wav", "cache/x.pcm", "settings.json", "settings (damaged).json", "last.json", "holiday/photo.jpg", "notes.txt"] {
+            std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
+            std::fs::write(d.join(f), "x").unwrap();
+        }
+        // nobody asked
+        finish_reset(&d);
+        assert!(d.join("settings.json").exists());
+        ask_reset(&d).unwrap();
+        finish_reset(&d);
+        let mut left: Vec<String> = std::fs::read_dir(&d).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        left.sort();
+        assert_eq!(left, ["holiday", "notes.txt"]);
+        std::fs::remove_dir_all(d).unwrap();
+    }
     #[test]
     fn everything_comes_along_to_the_new_name() {
         let d = std::env::temp_dir().join(format!("livestems-move-{}", super::super::new_id()));

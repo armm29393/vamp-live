@@ -371,6 +371,27 @@ fn the_metronome_is_one_press_away() {
         healthy(&a);
     }
 }
+/// The app is put back as new only after a question, and then it closes.
+#[test]
+fn a_reset_asks_first_and_then_closes() {
+    for size in [vec2(1366.0, 900.0), vec2(1060.0, 640.0)] {
+        let (mut h, mut a) = Hand::new(size);
+        (a.settings_win, a.tab) = (true, Tab::Storage);
+        (0..3).for_each(|_| drop(h.see(&mut a)));
+        // it lies at the end of the page
+        for _ in 0..20 {
+            let wheel = egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, -200.0), modifiers: Modifiers::NONE };
+            h.frame(&mut a, vec![egui::Event::PointerMoved(pos2(size.x / 2.0, size.y / 2.0)), wheel]);
+        }
+        h.press(&mut a, "Reset the app…");
+        assert!(matches!(a.confirm, Some((_, crate::app::Confirm::ResetApp))) && !a.quit_ok);
+        h.press(&mut a, "Cancel");
+        assert!(a.confirm.is_none() && !a.quit_ok && !a.resetting);
+        h.press(&mut a, "Reset the app…");
+        h.press(&mut a, "Yes");
+        assert!(a.quit_ok && a.resetting, "it closes, and saves nothing more");
+    }
+}
 /// The page about the cache tells what the songs need from what was left behind, and its key takes away only that.
 #[test]
 fn clearing_the_cache_leaves_the_songs_ready() {

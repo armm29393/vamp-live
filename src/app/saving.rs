@@ -147,7 +147,7 @@ impl App {
         self.done(Done::Opened(open_shared(p)));
     }
     pub fn autosave(&mut self, now: bool) {
-        if self.quiet {
+        if self.quiet || self.resetting {
             return;
         }
         if now || (!self.playing() && self.changed.elapsed() >= Duration::from_secs(1)) {

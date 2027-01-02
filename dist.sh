@@ -59,8 +59,8 @@ mac() {
     lipo -create -output "$app/Contents/MacOS/Vamp Live" target/{aarch64,x86_64}-apple-darwin/release/livestems
     nameless "$app/Contents/MacOS/Vamp Live"
     cp assets/icon/icon.icns "$app/Contents/Resources/"
-    cp assets/font/OFL.txt "$app/Contents/Resources/Thai font licence.txt"
-    python3 licences.py {aarch64,x86_64}-apple-darwin > "$app/Contents/Resources/Licences.txt"
+    cp assets/font/OFL.txt "$app/Contents/Resources/Thai font license.txt"
+    python3 licenses.py {aarch64,x86_64}-apple-darwin > "$app/Contents/Resources/Licenses.txt"
     cat > "$app/Contents/Info.plist" <<END
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -140,8 +140,8 @@ windows() {
     mkdir "$work/Vamp Live"
     cp target/$t/release/livestems.exe "$work/Vamp Live/Vamp Live.exe"
     nameless "$work/Vamp Live/Vamp Live.exe"
-    cp assets/font/OFL.txt "$work/Vamp Live/Thai font licence.txt"
-    python3 licences.py $t > "$work/Vamp Live/Licences.txt"
+    cp assets/font/OFL.txt "$work/Vamp Live/Thai font license.txt"
+    python3 licenses.py $t > "$work/Vamp Live/Licenses.txt"
     rm -f dist/VampLive-Windows.zip
     (cd "$work" && zip -qr -X VampLive-Windows.zip "Vamp Live")
     mv "$work/VampLive-Windows.zip" dist/

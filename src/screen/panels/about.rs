@@ -148,7 +148,7 @@ impl App {
             row(self.t("เครื่องนี้", "This computer"), &computer());
             row(self.t("เสียงออก", "Sound||the device it comes out of"), &self.sound_line());
             row(self.t("สร้างด้วย", "Built with"), "Rust, egui, cpal, Symphonia, Signalsmith Stretch");
-            row(self.t("สัญญาอนุญาต", "Licence"), self.t("GNU GPL 3 ไม่มีการรับประกัน", "GNU GPL 3, without any warranty"));
+            row(self.t("สัญญาอนุญาต", "License"), self.t("GNU GPL 3 ไม่มีการรับประกัน", "GNU GPL 3, without any warranty"));
 
             let done = a.copied.is_some_and(|t| now - t < 2.0);
             let l = if done { self.t("คัดลอกแล้ว", "Copied") } else { self.t("คัดลอกรายละเอียด", "Copy details") };
