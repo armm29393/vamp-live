@@ -109,6 +109,10 @@ fn run(k: &Keeper, dir: &Path, plan: &Plan) -> Result<Report, String> {
         }
         std::thread::sleep(Duration::from_millis(60));
     }
+    // without a sound card the app keeps time by itself, which says nothing about this computer
+    if k.app().audio.silent() {
+        return Err("there is no sound device".into());
+    }
     let end = Instant::now() + Duration::from_secs_f64(plan.plays() - 10.0);
     // the first seconds of a song are not what this is about
     w.go(3.0, Part::Calm, end);
@@ -124,6 +128,9 @@ fn run(k: &Keeper, dir: &Path, plan: &Plan) -> Result<Report, String> {
         w.go(plan.part, Part::Hot, end)
     });
     let a = k.app();
+    if a.audio.silent() {
+        return Err("the sound device went away".into());
+    }
     let block = w.seen.blocks.first().map_or(0, |b| b.frames);
     Ok(Report {
         device: a.audio.name.clone(),

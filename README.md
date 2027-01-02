@@ -19,9 +19,8 @@ Loop a section until the band is ready, skip one, or go to the next song. Every 
 
 ## Before you use it at a show
 
-0.1 is a beta. It was tested on a Mac, but not yet with these four:
+0.1 is a beta. It was tested on a Mac and on a Windows laptop, but not yet with these three:
 
-- a real Windows computer
 - a real MIDI pedal
 - phones on a venue's Wi-Fi
 - the cable of an audio interface pulled in the middle of a song
