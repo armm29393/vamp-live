@@ -84,7 +84,12 @@ impl App {
             let l = self.t("เมโทรนอม", "Metronome");
             let l = if on { format!("{l} {}", self.st.metro.bpm) } else { l.to_string() };
             let back = if on { Some(mix(lit(PLAY, 0.18).0, PLAY, 0.45 * self.levels.get(&9010).copied().unwrap_or(0.0))) } else { self.metro_win.then(|| c(0x26)) };
-            if word(ui, place(room(&l)), Id::new("key metronome"), &l, 13.0, if on { lit(PLAY, 0.2).1 } else { less() }, back, true).clicked() {
+            let free = !self.playing();
+            let mut e = word(ui, place(room(&l)), Id::new("key metronome"), &l, 13.0, if on { lit(PLAY, 0.2).1 } else { less() }, back, free);
+            if !free {
+                e = e.on_hover_text(self.t("หยุดเพลงก่อน จึงจะเปิดเมโทรนอมได้", "Stop the song to open the metronome"));
+            }
+            if e.clicked() {
                 (self.metro_win, self.metro_front) = (true, self.metro_win);
             }
             if !self.stage {

@@ -576,7 +576,7 @@ impl App {
         ui.label(self.tell(msg!("คลังเพลงของคุณ: {n} · {size}", "Your library: {n} · {size}", n = self.lib.len(), size = crate::screen::intake::size(kept))));
         heading(ui, self.t("เริ่มใหม่", "Start over"));
         note(ui, self.t("ลบเซ็ตลิสต์ คลังเพลง การตั้งค่า และแคช แล้วปิดแอป เปิดครั้งหน้าจะเหมือนใช้ครั้งแรก ไฟล์เพลงต้นฉบับที่อยู่นอกแอปไม่ถูกลบ", "Deletes setlists, the library, settings and cache, then closes the app. Next time it opens as it did the first time. Your own files outside the app stay"));
-        if ui.add_enabled(free, Button::new(RichText::new(self.t("รีเซ็ตแอป…", "Reset the app…")).color(deep(RED)))).clicked() {
+        if ui.add_enabled(!self.heard_now(), Button::new(RichText::new(self.t("รีเซ็ตแอป…", "Reset the app…")).color(deep(RED)))).clicked() {
             let m = self.t("รีเซ็ตแอป? เซ็ตลิสต์ เพลงในคลัง และการตั้งค่าทั้งหมดจะหาย เอาคืนไม่ได้ แล้วแอปจะปิด", "Reset the app? All setlists, songs in the library and settings are lost for good, and the app closes");
             self.confirm = Some((m.into(), Confirm::ResetApp));
         }

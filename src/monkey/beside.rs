@@ -135,11 +135,14 @@ fn space_belongs_to_the_window_in_front() {
     t.key(&mut a, Key::Space, NO);
     t.settle(&mut a);
     assert!(a.playing() && !a.metro_on());
-    // in front again while the song plays: it says why it doesn't start, right there, and the song goes on
-    t.o.borrow_mut().focused = true;
-    t.key(&mut a, Key::Space, NO);
-    assert!(a.playing() && !a.metro_on() && t.reads("A song is playing"));
-    t.o.borrow_mut().focused = false;
+    // its window goes with it, and the app's key for it can't be pressed until the song stops
+    assert!(!a.metro_win);
+    t.h.press(&mut a, "Metronome");
+    t.settle(&mut a);
+    assert!(!a.metro_win && a.playing());
+    // its shortcut says why, in the app's window
+    t.key(&mut a, Key::M, NO);
+    assert!(a.playing() && !a.metro_on() && !a.metro_win);
     t.key(&mut a, Key::Space, NO);
     assert!(!a.playing());
     // the key of the app's window brings it to the front and doesn't close it

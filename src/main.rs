@@ -192,7 +192,7 @@ impl eframe::App for Root {
         }));
         // closing by accident would stop the band: the button is off while something plays,
         // and other ways to close the window ask first
-        if app.live_now() != self.locked {
+        if app.heard_now() != self.locked {
             self.locked = !self.locked;
             ctx.send_viewport_cmd(ViewportCommand::EnableButtons { close: !self.locked, minimized: true, maximize: true });
         }
@@ -214,22 +214,26 @@ impl eframe::App for Root {
             quit::watch(&app.audio.sh);
             quit::unsaved(app.unsaved() && !app.quit_ok);
             let refused = quit::refused();
-            leave |= refused && !app.live_now() && app.unsaved();
-            if refused && app.live_now() {
+            leave |= refused && !app.heard_now() && app.unsaved();
+            if refused && app.heard_now() {
                 let m = if app.metro_on() {
                     app.t("เมโทรนอมเปิดอยู่ หยุดก่อนจึงจะปิดแอปได้", "The metronome is on. Stop it before quitting.")
-                } else {
+                } else if app.playing() {
                     app.t("เพลงกำลังเล่นอยู่ หยุดเพลงก่อนจึงจะปิดแอปได้", "A song is playing. Stop it before quitting.")
+                } else {
+                    app.t("แพดเล่นอยู่ ปิดแพดก่อนจึงจะปิดแอปได้", "A pad is playing. Turn it off before quitting.")
                 };
                 app.say(m);
             }
         }
-        if leave && (app.live_now() || app.unsaved()) {
+        if leave && (app.heard_now() || app.unsaved()) {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             let m = if app.metro_on() {
                 app.t("เมโทรนอมเปิดอยู่ ปิดแอปเลยไหม?", "The metronome is on. Quit anyway?")
             } else if app.playing() {
                 app.t("เพลงกำลังเล่นอยู่ ปิดแอปเลยไหม?", "A song is playing. Quit anyway?")
+            } else if app.heard_now() {
+                app.t("แพดเล่นอยู่ ปิดแอปเลยไหม?", "A pad is playing. Quit anyway?")
             } else {
                 app.t("ยังบันทึกงานล่าสุดไม่ได้ ถ้าปิดตอนนี้ สิ่งที่เพิ่งแก้จะหาย ปิดเลยไหม?", "Your latest changes couldn't be saved. Quitting now loses them. Quit anyway?")
             };

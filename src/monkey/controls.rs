@@ -392,6 +392,28 @@ fn a_reset_asks_first_and_then_closes() {
         assert!(a.quit_ok && a.resetting, "it closes, and saves nothing more");
     }
 }
+/// A pad that sounds holds off whatever would close the app, but not the metronome, which finds the tempo of what is sung.
+#[test]
+fn a_pad_alone_keeps_the_app_open_and_leaves_the_metronome() {
+    let (mut h, mut a) = Hand::new(vec2(1366.0, 900.0));
+    // its sound is made in the background, so the key may have to be pressed again
+    for i in 0..1500 {
+        if i % 50 == 0 && !a.heard_now() {
+            a.act(crate::model::Action::Pad);
+        }
+        a.tick();
+        h.see(&mut a);
+        if a.heard_now() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(a.heard_now() && !a.live_now() && !a.playing());
+    a.reset_app();
+    assert!(!a.quit_ok && !a.resetting);
+    h.press(&mut a, "Metronome");
+    assert!(a.metro_win);
+}
 /// The page about the cache tells what the songs need from what was left behind, and its key takes away only that.
 #[test]
 fn clearing_the_cache_leaves_the_songs_ready() {

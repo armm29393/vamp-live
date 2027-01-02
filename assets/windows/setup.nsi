@@ -4,6 +4,7 @@
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
+!include "LogicLib.nsh"
 
 !define NAME "Vamp Live"
 !define EXE "$INSTDIR\Vamp Live.exe"
@@ -14,6 +15,7 @@ OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\${NAME}"
 InstallDirRegKey HKCU "${ENTRY}" "InstallLocation"
 RequestExecutionLevel user
+ManifestDPIAware true
 BrandingText "${NAME} ${VERSION}"
 
 VIProductVersion "${VERSION}.0"
@@ -26,6 +28,9 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 !define MUI_ICON "..\icon\icon.ico"
 !define MUI_UNICON "..\icon\icon.ico"
 !define MUI_FINISHPAGE_RUN "${EXE}"
+; drawn by draw.swift
+!define MUI_WELCOMEFINISHPAGE_BITMAP "side-100.bmp"
+!define MUI_CUSTOMFUNCTION_GUIINIT sharp
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -33,6 +38,18 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Thai"
+
+; swaps in the picture made for this screen's scale
+Function sharp
+  System::Call 'user32::GetDpiForSystem() i .r0'
+  ${If} $0 >= 180
+    File "/oname=$PLUGINSDIR\modern-wizard.bmp" "side-200.bmp"
+  ${ElseIf} $0 >= 132
+    File "/oname=$PLUGINSDIR\modern-wizard.bmp" "side-150.bmp"
+  ${ElseIf} $0 >= 108
+    File "/oname=$PLUGINSDIR\modern-wizard.bmp" "side-125.bmp"
+  ${EndIf}
+FunctionEnd
 
 LangString Running ${LANG_ENGLISH} "${NAME} is running. Close it, then press Retry."
 LangString Running ${LANG_THAI} "${NAME} เปิดอยู่ ปิดแอปก่อน แล้วกดลองใหม่"

@@ -53,6 +53,13 @@ impl App {
     }
     /// A window of the system's own beside the app's, so either can be in front and each has the keyboard to itself.
     pub(super) fn metro_window(&mut self, ctx: &Context) {
+        // a song ends the metronome, so its window goes as well, with anything it was asking
+        if self.playing() {
+            self.metro_win = false;
+            if matches!(self.confirm, Some((_, Confirm::MetroHere))) {
+                self.confirm = None;
+            }
+        }
         if !self.metro_win {
             (self.metro_open, self.metro_spot) = (false, None);
             self.metro_named();

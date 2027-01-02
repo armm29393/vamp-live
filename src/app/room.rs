@@ -41,9 +41,9 @@ impl App {
     /// Lets go of every copy, also those of the songs that are up. These aren't made again before somebody gets ready to play:
     /// made at once they would take the same room again, and the person cleared it for a reason.
     /// Closes the app and deletes what it keeps, so that it opens as it did the first time.
-    pub(super) fn reset_app(&mut self) {
+    pub fn reset_app(&mut self) {
         // the question may have been open while a pedal started a song
-        if self.live_now() {
+        if self.heard_now() {
             let m = self.t("หยุดเพลงก่อน จึงจะรีเซ็ตแอปได้", "Stop the music to reset the app");
             return self.say(m);
         }

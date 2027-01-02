@@ -28,6 +28,10 @@ impl App {
     pub fn live_now(&self) -> bool {
         self.playing() || self.metro_on()
     }
+    /// Whether quitting would cut off something that is heard: what `live_now` counts, and a pad that sounds.
+    pub fn heard_now(&self) -> bool {
+        self.live_now() || self.audio.sh.pad_on.load(Relaxed)
+    }
     /// Starts it, or stops it. Never into a song that plays.
     pub(super) fn metronome(&mut self) {
         if self.metro_on() {

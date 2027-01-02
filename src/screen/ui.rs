@@ -174,7 +174,13 @@ impl App {
         let l = if on { format!("{l} {}", self.st.metro.bpm) } else { l.to_string() };
         let lit = if on { Some(mix(mix(face(), GREEN, 0.5), GREEN, self.levels.get(&9010).copied().unwrap_or(0.0))) } else { self.metro_win.then_some(accent()) };
         let q = Rect::from_min_size(pos2(x, r.top() + 4.0), vec2(112.0, r.height() - 7.0));
-        if key(ui, q, Icon::None, &l, ink(), lit, true).clicked() {
+        // not while a song plays: it couldn't be started then
+        let free = !self.playing();
+        let mut e = key(ui, q, Icon::None, &l, ink(), lit, free);
+        if !free {
+            e = e.on_hover_text(self.t("หยุดเพลงก่อน จึงจะเปิดเมโทรนอมได้", "Stop the song to open the metronome"));
+        }
+        if e.clicked() {
             // it may be open behind this window
             (self.metro_win, self.metro_front) = (true, self.metro_win);
         }
