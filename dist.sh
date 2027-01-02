@@ -1,5 +1,6 @@
 #!/bin/bash
-# Makes the apps to hand out, on a Mac: dist/VampLive-macOS.dmg and dist/VampLive-Windows.zip
+# Makes the apps to hand out, on a Mac: dist/VampLive-macOS.dmg, and for Windows dist/VampLive-Windows-Setup.exe and the same
+# program without an installer in dist/VampLive-Windows.zip. The installer is made with makensis (brew install makensis).
 #   ./dist.sh          both
 #   ./dist.sh mac      only macOS (Apple and Intel chips in one app)
 #   ./dist.sh windows  only Windows 10/11, 64 bit
@@ -111,6 +112,8 @@ END
 }
 
 windows() {
+    # said now, and not after everything is compiled
+    command -v makensis > /dev/null || { echo "dist.sh: no makensis. Get it with: brew install makensis" >&2; exit 1; }
     # a compiler for Windows, kept inside target/ and checked before use
     local tag=20261215 sum=b4351e7d29b9b0a706802a29e9006b0c617e06608d8d781d521d463c783bf46c
     local kit="$PWD/target/tools/llvm-mingw" t=x86_64-pc-windows-gnullvm
@@ -142,7 +145,8 @@ windows() {
     nameless "$work/Vamp Live/Vamp Live.exe"
     cp assets/font/OFL.txt "$work/Vamp Live/Thai font license.txt"
     python3 licenses.py $t > "$work/Vamp Live/Licenses.txt"
-    rm -f dist/VampLive-Windows.zip
+    rm -f dist/VampLive-Windows.zip dist/VampLive-Windows-Setup.exe
+    makensis -V2 -INPUTCHARSET UTF8 -DVERSION="$version" -DSRC="$work/Vamp Live" -DOUT="$PWD/dist/VampLive-Windows-Setup.exe" assets/windows/setup.nsi
     (cd "$work" && zip -qr -X VampLive-Windows.zip "Vamp Live")
     mv "$work/VampLive-Windows.zip" dist/
     rm -rf "$work"

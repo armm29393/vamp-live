@@ -77,7 +77,7 @@ You need [Rust](https://rustup.rs), and the tools of your system:
 cargo run                         # opens the app
 cargo test -- --skip monkey       # unit tests
 cargo test monkey                 # tests that press the real screen, at random too
-./dist.sh                         # installers for Mac and Windows in dist/, made on a Mac
+./dist.sh                         # installers for Mac and Windows in dist/, made on a Mac (Windows needs makensis)
 ```
 
 The app always uses the setlists on your computer. To leave them alone, give it an empty folder, which is also how to see the first start again: `LIVESTEMS_DATA=/tmp/vamp cargo run`. LiveStems, which you will meet in the code, is what the app was called at first.

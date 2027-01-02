@@ -77,7 +77,7 @@ Vamp Live ใช้ฟรี ถ้าแอปช่วยงานของว
 cargo run                         # เปิดแอป
 cargo test -- --skip monkey       # ทดสอบส่วนย่อย
 cargo test monkey                 # ทดสอบโดยกดหน้าจอจริงแบบสุ่ม
-./dist.sh                         # ทำตัวติดตั้งของ Mac และ Windows ไว้ใน dist/ ต้องทำบน Mac
+./dist.sh                         # ทำตัวติดตั้งของ Mac และ Windows ไว้ใน dist/ ต้องทำบน Mac (ของ Windows ต้องมี makensis)
 ```
 
 แอปใช้เซ็ตลิสต์จริงในเครื่องเสมอ ถ้าอยากลองโดยไม่ให้แตะของจริง ให้ตั้ง `LIVESTEMS_DATA` เป็นโฟลเดอร์ว่าง จะได้เห็นหน้าจอตอนเปิดครั้งแรกอีกครั้งด้วย เช่น `LIVESTEMS_DATA=/tmp/vamp cargo run` คำว่า LiveStems ที่เห็นในโค้ดคือชื่อเดิมของแอป
